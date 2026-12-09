@@ -8,7 +8,7 @@ import { requestListingChangesAction, setListingStatusAction, setVisibilityActio
 import { AuditList } from "@/features/admin/components/audit-list";
 import { AvailabilityCalendar } from "@/features/admin/components/availability-calendar";
 import { ListingForm } from "@/features/admin/components/listing-form";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, adminListingsApi, getLiveListingDetail, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { dayOf, formatDateTime, todayInDhaka } from "@/lib/admin/format";
 import type { DetailPageProps } from "@/lib/admin/page";
@@ -21,25 +21,33 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("admin.listings.detail") };
 }
 
+/*
+ * Listing page. With Listings on the Stayverz API (web Sprint 3) it shows the listing read-only with all its
+ * photos, the note sent to the host and what is still missing; moderation, hide/show and the calendar work on the
+ * API; editing for the host, booking links, reservations and activity stay hidden until those areas move.
+ */
 async function ListingPage({ params }: DetailPageProps) {
   const { staff, allowed } = await staffWith("listings.view");
   if (!allowed) return <NoAccess />;
   const { id } = await params;
   const api = adminApi();
-  const listing = await api.listings.get(id);
+  const live = isLiveArea("listings");
+  const listing = live ? await getLiveListingDetail(id) : await api.listings.get(id);
+  // the API's note to the host and what is missing (only with live listings)
+  const extras = live && listing ? (listing as NonNullable<Awaited<ReturnType<typeof getLiveListingDetail>>>) : null;
   const { t, format, language } = await getI18n();
   if (!listing) return <NotFoundPanel />;
   const can = (permission: Parameters<typeof hasPermission>[1]) => hasPermission(staff.permissions, permission);
   const today = todayInDhaka();
   const month = monthOf(today);
   const [availability, reservations, activity] = await Promise.all([
-    api.listings.availability(id, firstDayOfMonth(month), lastDayOfMonth(month)),
-    can("reservations.view") ? api.reservations.list({ page: 1, pageSize: 6, listingId: id }) : null,
-    can("audit.view") ? api.audit.list({ page: 1, pageSize: 6, q: id }) : null,
+    adminListingsApi().availability(id, firstDayOfMonth(month), lastDayOfMonth(month)),
+    can("reservations.view") && !live ? api.reservations.list({ page: 1, pageSize: 6, listingId: id }) : null,
+    can("audit.view") && !live ? api.audit.list({ page: 1, pageSize: 6, q: id }) : null,
   ]);
   const moderation = can("listings.moderate") ? (
     <>
-      {listing.status === "pending" || listing.status === "rejected" || listing.status === "draft" ? (
+      {listing.status === "pending" || (!live && (listing.status === "rejected" || listing.status === "draft")) ? (
         <ActionButton action={setListingStatusAction.bind(null, id, "approved")} label={t("admin.listings.approve")} confirmTitle={t("admin.listings.approveTitle", { title: listing.title })} variant="primary" successMessage={t("admin.listings.moderated")} />
       ) : null}
       {listing.status === "pending" ? (
@@ -76,8 +84,8 @@ async function ListingPage({ params }: DetailPageProps) {
               />
             ) : null}
             {moderation}
-            <ButtonLink href={`/admin/calendar?q=${encodeURIComponent(listing.title)}`} variant="secondary" size="sm">{t("admin.listingCards.calendar")}</ButtonLink>
-            {can("reservations.create") && listing.status === "approved" && listing.visibility === "listed" ? (
+            {live ? null : <ButtonLink href={`/admin/calendar?q=${encodeURIComponent(listing.title)}`} variant="secondary" size="sm">{t("admin.listingCards.calendar")}</ButtonLink>}
+            {can("reservations.create") && listing.status === "approved" && listing.visibility === "listed" && !live ? (
               <ButtonLink href={`/admin/reservations/new?listing=${id}`} size="sm">{t("admin.booking.bookForGuest")}</ButtonLink>
             ) : null}
           </>
@@ -89,9 +97,56 @@ async function ListingPage({ params }: DetailPageProps) {
         {listing.lastEditedBy ? t("admin.listings.lastEditedBy", { name: listing.lastEditedBy.name, when: formatDateTime(listing.updatedAt, language.dateLocale) }) : null}
       </div>
 
+      {extras?.reviewNote ? (
+        <p className="mb-6 rounded-tile border border-warning/20 bg-warning-tint px-4 py-3 text-small text-warning">{t("admin.listings.noteToHost", { note: extras.reviewNote })}</p>
+      ) : null}
+      {extras && extras.missing.length > 0 ? (
+        <p className="mb-6 rounded-tile border border-border bg-surface-subtle px-4 py-3 text-small text-ink-secondary">{t("admin.listings.stillMissing", { items: extras.missing.join(", ") })}</p>
+      ) : null}
+
       <div className="grid gap-6 wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="grid content-start gap-6">
-          {can("listings.manage") ? (
+          {live ? (
+            <>
+              {listing.photos.length > 0 ? (
+                <Panel title={`${t("admin.listings.photos")} · ${format.number(listing.photos.length)}`}>
+                  <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {listing.photos.map((photo, index) => (
+                      <li key={`${photo.url}-${index}`} className="overflow-hidden rounded-tile border border-border bg-surface-subtle">
+                        {/* listing photos come from the media store with their own sizes */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={photo.url} alt={photo.caption || listing.title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              ) : null}
+              <Panel title={t("admin.listings.basics")}>
+                <DetailList
+                  items={[
+                    { label: t("admin.listings.category"), value: listing.category || "—" },
+                    { label: t("admin.listings.nightlyPrice"), value: format.money(listing.nightlyPrice) },
+                    { label: t("admin.listings.weekendPrice"), value: format.money(listing.weekendPrice) },
+                    { label: t("admin.listings.cleaningFee"), value: format.money(listing.cleaningFee) },
+                    { label: t("admin.listings.guests"), value: format.number(listing.guests) },
+                    { label: t("admin.listings.bedrooms"), value: format.number(listing.bedrooms) },
+                    { label: t("admin.listings.beds"), value: format.number(listing.beds) },
+                    { label: t("admin.listings.baths"), value: format.number(listing.baths) },
+                    { label: t("admin.listings.minNights"), value: format.number(listing.minNights) },
+                    { label: t("admin.listings.instantBook"), value: t(listing.instantBook ? "admin.ui.on" : "admin.ui.off") },
+                  ]}
+                />
+              </Panel>
+              <Panel title={t("admin.listings.description")}>
+                <p className="whitespace-pre-wrap text-small leading-6 text-ink-secondary">{listing.description || "—"}</p>
+                {listing.amenities.length > 0 ? (
+                  <ul className="mt-4 flex flex-wrap gap-1.5">
+                    {listing.amenities.map((code) => <li key={code} className="rounded-full bg-surface-subtle px-2.5 py-1 text-caption text-ink-secondary">{code.replace(/_/g, " ")}</li>)}
+                  </ul>
+                ) : null}
+              </Panel>
+            </>
+          ) : can("listings.manage") ? (
             <div id="edit" className="scroll-mt-24">
             <ListingForm listingId={id} initial={{ title: listing.title, city: listing.city, area: listing.area, category: listing.category, nightlyPrice: listing.nightlyPrice, weekendPrice: listing.weekendPrice, cleaningFee: listing.cleaningFee, guests: listing.guests, bedrooms: listing.bedrooms, beds: listing.beds, baths: listing.baths, minNights: listing.minNights, instantBook: listing.instantBook, amenities: listing.amenities, photos: listing.photos, description: listing.description }} />
             </div>
@@ -114,7 +169,7 @@ async function ListingPage({ params }: DetailPageProps) {
             />
           </Panel>
           <Panel title={t("admin.calendar.title")} description={t("admin.calendar.help")}>
-            <AvailabilityCalendar listingId={id} month={month} initial={availability} today={today} editable={can("listings.manage")} />
+            <AvailabilityCalendar listingId={id} month={month} initial={availability} today={today} editable={can("listings.manage") || (live && can("listings.moderate"))} />
           </Panel>
           {reservations ? (
             <Panel title={t("admin.nav.reservations")} actions={<TextLink href={`/admin/reservations?listing=${id}`}>{t("admin.actions.viewAll")}</TextLink>} flush>

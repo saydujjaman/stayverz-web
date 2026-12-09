@@ -7,7 +7,7 @@
  * With STAYVERZ_API_MODE=mock everything is sample data, as before.
  *
  * Web Sprint 1: sign-in (with two-step), the signed-in person and their permissions, the admin dashboard,
- * and help on every page with guided tours. Web Sprint 2: the Users area.
+ * and help on every page with guided tours. Web Sprint 2: the Users area. Web Sprint 3: Listings.
  */
 export const LIVE_AREAS = {
   /** Sign-in, sign-out, session renewal, the signed-in person (GET /v1/me). */
@@ -24,7 +24,13 @@ export const LIVE_AREAS = {
    * (new booking, gift cards …) keep their sample people until their own area moves.
    */
   users: true,
-  // not yet: listings, reservations, finance, approvals, content, promos, branding, support, settings …
+  /**
+   * Web Sprint 3: listings list and review queue, a listing's page, approve / send back / reject / suspend /
+   * reinstate, hide or show, and the host's calendar (GET/POST/PUT /v1/admin/listings…). Creating or editing a
+   * listing for a host is not on the API yet and is hidden.
+   */
+  listings: true,
+  // not yet: reservations, finance, approvals, content, promos, branding, support, settings …
 } as const;
 
 export type LiveArea = keyof typeof LIVE_AREAS;

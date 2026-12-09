@@ -17,7 +17,7 @@ import { EditUserButton } from "@/features/admin/components/user-forms";
 import { setPayoutHoldAction } from "@/features/admin/ops-actions";
 import { dayOf, todayInDhaka } from "@/lib/admin/format";
 import type { DetailPageProps } from "@/lib/admin/page";
-import { adminApi, adminOpsApi, adminUsersApi, isLiveArea } from "@/lib/api/admin";
+import { adminApi, adminListingsApi, adminOpsApi, adminUsersApi, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { isIsoMonth, monthOf, toIsoMonth } from "@/lib/dates/iso-date";
 import { getI18n } from "@/lib/i18n/server";
@@ -84,7 +84,9 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
   const isHost = user.role === "host";
   const isGuest = user.role === "guest";
   // with the API every member (host or guest) can have an identity check, so both get the live tabs
-  const available: readonly Tab[] = (live ? LIVE_TABS : ((isHost ? HOST_TABS : isGuest ? GUEST_TABS : COHOST_TABS) as readonly Tab[])).filter((tab) => {
+  // with Listings live too (web Sprint 3) a host's listings tab comes back
+  const liveTabs: readonly Tab[] = isHost && isLiveArea("listings") ? [...LIVE_TABS, "listings"] : LIVE_TABS;
+  const available: readonly Tab[] = (live ? liveTabs : ((isHost ? HOST_TABS : isGuest ? GUEST_TABS : COHOST_TABS) as readonly Tab[])).filter((tab) => {
     const needed = TAB_PERMISSION[tab];
     return !needed || can(needed);
   });
@@ -245,9 +247,9 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
           </Panel>
         );
       case "listings": {
-        const listings = await api.listings.list({ ...all, hostId: id });
+        const listings = await adminListingsApi().list({ ...all, hostId: id });
         return (
-          <Panel title={t("admin.nav.listings")} actions={<span className="flex gap-2">{canFn("listings.create") && user.status === "active" ? <ButtonLink href={`/admin/listings/new?host=${id}`} size="sm">{t("admin.users.addListing")}</ButtonLink> : null}<ButtonLink href={`/admin/listings?host=${id}`} variant="secondary" size="sm">{t("admin.actions.viewAll")}</ButtonLink></span>} flush>
+          <Panel title={t("admin.nav.listings")} actions={<span className="flex gap-2">{canFn("listings.create") && user.status === "active" && !isLiveArea("listings") ? <ButtonLink href={`/admin/listings/new?host=${id}`} size="sm">{t("admin.users.addListing")}</ButtonLink> : null}<ButtonLink href={`/admin/listings?host=${id}`} variant="secondary" size="sm">{t("admin.actions.viewAll")}</ButtonLink></span>} flush>
             {listings.items.length === 0 ? <EmptyState title={t("admin.users.noListings")} /> : (
               <ul className="divide-y divide-border">
                 {listings.items.map((listing) => (

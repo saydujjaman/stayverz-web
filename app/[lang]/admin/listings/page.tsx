@@ -10,7 +10,7 @@ import { NoAccess, PageHeader, StatusBadge } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/ui/button";
 import { hasPermission } from "@/config/admin-permissions";
 import { CATEGORY_KEYS } from "@/features/admin/components/listing-options";
-import { adminApi } from "@/lib/api/admin";
+import { adminListingsApi, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { dayOf, readListQuery } from "@/lib/admin/format";
 import type { ListPageProps } from "@/lib/admin/page";
@@ -27,7 +27,9 @@ async function ListingsPage({ searchParams }: ListPageProps) {
   const { staff, allowed } = await staffWith("listings.view");
   if (!allowed) return <NoAccess />;
   const params = await searchParams;
-  const [{ t, format }, page] = await Promise.all([getI18n(), adminApi().listings.list(readListQuery(params))]);
+  // the Stayverz API once Listings are live (web Sprint 3): creating/editing for a host and booking links are hidden
+  const live = isLiveArea("listings");
+  const [{ t, format }, page] = await Promise.all([getI18n(), adminListingsApi().list(readListQuery(params))]);
   const canModerate = hasPermission(staff.permissions, "listings.moderate");
   const view = params.view === "table" ? "table" : "cards";
   const viewHref = (next: "cards" | "table") => {
@@ -52,13 +54,13 @@ async function ListingsPage({ searchParams }: ListPageProps) {
       <PageHeader
         title={t("admin.listings.title")}
         description={t("admin.listings.subtitle")}
-        actions={hasPermission(staff.permissions, "listings.create") ? <ButtonLink href="/admin/listings/new" size="sm" leadingIcon={<Plus className="size-4" aria-hidden="true" />}>{t("admin.listings.createOnBehalf")}</ButtonLink> : null}
+        actions={hasPermission(staff.permissions, "listings.create") && !live ? <ButtonLink href="/admin/listings/new" size="sm" leadingIcon={<Plus className="size-4" aria-hidden="true" />}>{t("admin.listings.createOnBehalf")}</ButtonLink> : null}
       />
       <FilterTabs
         pathname="/admin/listings"
         params={params}
         name="status"
-        options={[{ value: "", label: t("admin.common.all") }, ...(["pending", "approved", "rejected", "suspended", "draft"] as const).map((value) => ({ value, label: t(`admin.status.${value}`) }))]}
+        options={[{ value: "", label: t("admin.common.all") }, ...((live ? ["pending", "approved", "unlisted", "rejected", "suspended", "draft"] : ["pending", "approved", "rejected", "suspended", "draft"]) as ("pending" | "approved" | "unlisted" | "rejected" | "suspended" | "draft")[]).map((value) => ({ value, label: t(`admin.status.${value}`) }))]}
       />
       <ListToolbar
         placeholder={t("admin.listings.search")}
@@ -95,7 +97,7 @@ async function ListingsPage({ searchParams }: ListPageProps) {
               listings={page.items}
               t={t}
               format={format}
-              can={{ manage: hasPermission(staff.permissions, "listings.manage"), moderate: canModerate, book: hasPermission(staff.permissions, "reservations.create"), reservations: hasPermission(staff.permissions, "reservations.view") }}
+              can={{ manage: hasPermission(staff.permissions, "listings.manage") && !live, moderate: canModerate, book: hasPermission(staff.permissions, "reservations.create") && !live, reservations: hasPermission(staff.permissions, "reservations.view") && !live, live }}
             />
             <div className="mt-4 overflow-hidden rounded-card border border-border/80 bg-surface shadow-card"><Pagination page={page} pathname="/admin/listings" params={params} /></div>
           </>

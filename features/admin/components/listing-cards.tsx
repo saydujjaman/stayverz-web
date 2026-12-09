@@ -16,6 +16,11 @@ export interface ListingCardPermissions {
   moderate: boolean;
   book: boolean;
   reservations: boolean;
+  /**
+   * Listings come from the Stayverz API (web Sprint 3): a rejected listing is sent again by the host (no
+   * "approve" here), and links into areas that still use sample data (calendar page) are left out.
+   */
+  live?: boolean;
 }
 
 /** Status shown on a card: approved but hidden reads as "Unlisted"; pending reads as "In review". */
@@ -97,7 +102,7 @@ export function ListingCards({ listings, can, t, format }: { listings: AdminList
                 <IconLink href={`/admin/listings/${listing.id}`} label={t("admin.listingCards.view")}><Eye className="size-3.5" aria-hidden="true" /></IconLink>
                 {can.manage ? <IconLink href={`/admin/listings/${listing.id}#edit`} label={t("admin.actions.edit")}><Pencil className="size-3.5" aria-hidden="true" /></IconLink> : null}
                 {can.manage ? <IconLink href={`/admin/listings/${listing.id}#edit`} label={t("admin.listingCards.pricing")}><TagIcon className="size-3.5" aria-hidden="true" /></IconLink> : null}
-                <IconLink href={`/admin/calendar?q=${encodeURIComponent(listing.title)}`} label={t("admin.listingCards.calendar")}><CalendarDays className="size-3.5" aria-hidden="true" /></IconLink>
+                {can.live ? null : <IconLink href={`/admin/calendar?q=${encodeURIComponent(listing.title)}`} label={t("admin.listingCards.calendar")}><CalendarDays className="size-3.5" aria-hidden="true" /></IconLink>}
                 {can.reservations ? <IconLink href={`/admin/reservations?listing=${listing.id}`} label={t("admin.listingCards.reservations")}><Receipt className="size-3.5" aria-hidden="true" /></IconLink> : null}
                 {can.book && bookable ? <IconLink href={`/admin/reservations/new?listing=${listing.id}`} label={t("admin.booking.bookForGuest")}><CalendarPlus className="size-3.5" aria-hidden="true" /></IconLink> : null}
               </div>
@@ -113,7 +118,7 @@ export function ListingCards({ listings, can, t, format }: { listings: AdminList
                   {listing.status === "approved" ? (
                     <ActionButton action={setListingStatusAction.bind(null, listing.id, "suspended")} label={t("admin.listings.suspend")} confirmTitle={t("admin.listings.suspendTitle")} confirmBody={t("admin.listings.suspendBody")} reason="required" variant="danger" successMessage={t("admin.listings.moderated")} />
                   ) : null}
-                  {listing.status === "suspended" || listing.status === "rejected" ? (
+                  {listing.status === "suspended" || (listing.status === "rejected" && !can.live) ? (
                     <ActionButton action={setListingStatusAction.bind(null, listing.id, "approved")} label={t(listing.status === "suspended" ? "admin.listings.reinstate" : "admin.listings.approve")} confirmTitle={t("admin.listings.approveTitle", { title: listing.title })} reason="required" variant="primary" successMessage={t("admin.listings.moderated")} />
                   ) : null}
                 </div>

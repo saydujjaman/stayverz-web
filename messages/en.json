@@ -1197,7 +1197,11 @@
       "visibilityChanged": "Visibility changed",
       "requestChanges": "Request changes",
       "requestChangesTitle": "Send this listing back for changes?",
-      "requestChangesBody": "It goes back to the host as a draft. Write what they need to fix; they see your reason."
+      "requestChangesBody": "It goes back to the host as a draft. Write what they need to fix; they see your reason.",
+      "noteToHost": "Note sent to the host: {note}",
+      "stillMissing": "Still missing before it can go live: {items}",
+      "statusLater": "This change is not available for this listing.",
+      "editLater": "Editing a listing for the host moves to the Stayverz API in a later sprint."
     },
     "calendar": {
       "title": "Availability",

@@ -2,7 +2,9 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { serverEnv } from "@/config/env";
-import { adminOpsService, adminService, adminUsersService, isLive, publicBlogService, usesSampleData } from "@/services";
+import { adminListingsService, adminOpsService, adminService, adminUsersService, isLive, publicBlogService, usesSampleData } from "@/services";
+import { liveListingDetail, type LiveListingExtras } from "@/services/stayverz/listings";
+import type { AdminListing } from "@/types/admin";
 import type { LiveArea } from "@/config/live-areas";
 import type { AdminOpsService } from "@/services/admin-ops-contract";
 import type { AdminService } from "@/services/admin-contract";
@@ -21,6 +23,16 @@ export function adminApi(): AdminService {
 /** The Users area (hosts, guests, profiles, identity checks): the Stayverz API once config/live-areas.ts lists it. */
 export function adminUsersApi(): AdminService["users"] {
   return adminUsersService();
+}
+
+/** The Listings area: the Stayverz API once config/live-areas.ts lists it. */
+export function adminListingsApi(): AdminService["listings"] {
+  return adminListingsService();
+}
+
+/** A listing with the API's own status, the note to the host and what is missing; null with sample data. */
+export async function getLiveListingDetail(id: string): Promise<(AdminListing & LiveListingExtras) | null> {
+  return isLive("listings") ? liveListingDetail(id) : null;
 }
 
 /** Admin operations API (approvals, resolution centre, referrals and loyalty, providers, reports). Same rules as adminApi. */

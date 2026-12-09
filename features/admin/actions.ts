@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { SENSITIVE_PERMISSIONS, type AdminPermission } from "@/config/admin-permissions";
-import { adminApi, adminOpsApi, adminUsersApi, BLOG_TAG, isLiveArea } from "@/lib/api/admin";
+import { adminApi, adminListingsApi, adminOpsApi, adminUsersApi, BLOG_TAG, isLiveArea } from "@/lib/api/admin";
 import { isApiError, userMessageFor } from "@/lib/api/errors";
 import type { ActionResult } from "@/lib/api/types";
 import { omit } from "@/lib/admin/format";
@@ -183,7 +183,7 @@ export async function updateListingAction(id: string, input: unknown, reason: st
 export async function setListingStatusAction(id: string, status: ListingModeration, reason: string): Outcome<null> {
   if (!ID.test(id) || !oneOf(status, ["approved", "rejected", "suspended", "pending"] as const)) return fail("badRequest");
   return perform("listings.moderate", reason, async (ctx) => {
-    await api().listings.setStatus(id, status, ctx);
+    await adminListingsApi().setStatus(id, status, ctx);
     return null;
   }, { reasonRequired: status === "rejected" || status === "suspended" });
 }
@@ -191,7 +191,7 @@ export async function setListingStatusAction(id: string, status: ListingModerati
 export async function requestListingChangesAction(id: string, reason: string): Outcome<null> {
   if (!ID.test(id)) return fail("badRequest");
   return perform("listings.moderate", reason, async (ctx) => {
-    await api().listings.requestChanges(id, ctx);
+    await adminListingsApi().requestChanges(id, ctx);
     return null;
   }, { reasonRequired: true });
 }
@@ -199,7 +199,7 @@ export async function requestListingChangesAction(id: string, reason: string): O
 export async function setVisibilityAction(id: string, visibility: ListingVisibility, reason: string): Outcome<null> {
   if (!ID.test(id) || !oneOf(visibility, ["listed", "unlisted"] as const)) return fail("badRequest");
   return perform("listings.manage", reason, async (ctx) => {
-    await api().listings.setVisibility(id, visibility, ctx);
+    await adminListingsApi().setVisibility(id, visibility, ctx);
     return null;
   });
 }
@@ -207,7 +207,7 @@ export async function setVisibilityAction(id: string, visibility: ListingVisibil
 export async function loadAvailabilityAction(id: string, month: string) {
   if (!ID.test(id) || !isIsoMonth(month)) return fail<Awaited<ReturnType<ReturnType<typeof api>["listings"]["availability"]>>>("badRequest");
   const iso = toIsoMonth(month);
-  return perform("listings.view", "", () => api().listings.availability(id, firstDayOfMonth(iso), lastDayOfMonth(iso)), { reasonRequired: false });
+  return perform("listings.view", "", () => adminListingsApi().availability(id, firstDayOfMonth(iso), lastDayOfMonth(iso)), { reasonRequired: false });
 }
 
 export async function setAvailabilityAction(id: string, dates: string[], blocked: boolean, reason: string): Outcome<null> {
@@ -218,7 +218,7 @@ export async function setAvailabilityAction(id: string, dates: string[], blocked
     valid.push(toIsoDate(day));
   }
   return perform("listings.manage", reason, async (ctx) => {
-    await api().listings.setAvailability(id, valid, blocked, ctx);
+    await adminListingsApi().setAvailability(id, valid, blocked, ctx);
     return null;
   });
 }
@@ -571,7 +571,7 @@ export async function bulkVerificationAction(ids: unknown, status: VerificationS
 export async function bulkListingStatusAction(ids: unknown, status: ListingModeration, reason: string): Outcome<BulkResult[]> {
   const list = idList(ids);
   if (!list || !oneOf(status, ["approved", "rejected", "suspended"] as const)) return fail("badRequest");
-  return perform("listings.moderate", reason, (ctx) => api().listings.bulkStatus(list, status, ctx), { reasonRequired: status !== "approved" });
+  return perform("listings.moderate", reason, (ctx) => adminListingsApi().bulkStatus(list, status, ctx), { reasonRequired: status !== "approved" });
 }
 
 export async function saveListingConfigAction(input: unknown, reason: string): Outcome<null> {

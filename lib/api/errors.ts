@@ -82,6 +82,8 @@ const LOCAL_CODES: Record<string, MessageKey> = {
   UNVERIFY_NOT_AVAILABLE: "admin.users.unverifyLater",
   COHOSTS_NOT_AVAILABLE: "admin.users.coHostsLater",
   NO_DOCUMENTS: "admin.users.noDocuments",
+  LISTING_STATUS_NOT_AVAILABLE: "admin.listings.statusLater",
+  LISTING_EDIT_NOT_AVAILABLE: "admin.listings.editLater",
 };
 
 /** A message that is safe to show to the user for any thrown value, in the user's language. */
