@@ -57,7 +57,12 @@ export async function AdminShell({ children }: { children: ReactNode }) {
               <Search className="size-5" aria-hidden="true" />
             </Link>
             {/* help on every page + guided tours (Stayverz API, config/live-areas.ts → help) */}
-            {isLiveArea("help") ? <HelpCenter /> : null}
+            {/* Suspense: the help button reads the page address, which is only known when the page is requested */}
+            {isLiveArea("help") ? (
+              <Suspense fallback={<span aria-hidden="true" className="size-9 shrink-0" />}>
+                <HelpCenter />
+              </Suspense>
+            ) : null}
             {isMockData() ? (
               // all sample data, or (api mode in development) only the areas not moved to the API yet
               <span className="hidden items-center gap-1.5 rounded-full bg-warning-tint px-2.5 py-1 text-[12px] font-medium text-warning ring-1 ring-inset ring-warning/15 sm:inline-flex" title={t(isLiveArea("adminAccess") ? "admin.mock.explainHybrid" : "admin.mock.explain")}>
