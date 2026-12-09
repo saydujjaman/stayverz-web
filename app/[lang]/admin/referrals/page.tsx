@@ -4,12 +4,11 @@ import { DataTable, FilterTabs, type Column } from "@/components/admin/data-tabl
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { MetricCard, MetricGrid, NoAccess, PageHeader, StatusBadge, TextLink } from "@/components/admin/ui";
 import { FormDialog } from "@/components/admin/form-dialog";
-import { serverEnv } from "@/config/env";
 import { adjustReferralAction, decideReferralAction, simulateSignupAction } from "@/features/admin/referral-actions";
 import { SubNav } from "@/components/admin/sub-nav";
 import { reviewReferralAction } from "@/features/admin/ops-actions";
 import { referralTabs } from "@/features/admin/ops-tabs";
-import { adminOpsApi } from "@/lib/api/admin";
+import { adminOpsApi, isMockData } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { readListQuery } from "@/lib/admin/format";
 import type { ListPageProps } from "@/lib/admin/page";
@@ -70,7 +69,7 @@ async function ReferralsPage({ searchParams }: ListPageProps) {
         title={t("admin.nav.referrals")}
         description={t("admin.ops.referralsHelp")}
         actions={
-          serverEnv.dataSource === "mock" ? (
+          isMockData() ? (
             <FormDialog
               action={simulateSignupAction}
               label={t("admin.referral.simulate")}

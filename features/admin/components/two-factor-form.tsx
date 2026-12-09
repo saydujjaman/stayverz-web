@@ -1,11 +1,22 @@
 "use client";
 
+/*
+ * File: features/admin/components/two-factor-form.tsx — the two-step code form and the recovery-code manager.
+ *
+ * Why: staff confirm an authenticator code before the admin console opens, in two situations:
+ *   - mode "sign-in": the password was right and the account has two-step on; the code finishes the sign-in
+ *     (finishSignInAction → POST /v1/auth/mfa/verify) and the browser opens the page it was going to;
+ *   - mode "session": a signed-in staff member turning two-step on (POST /v1/me/mfa/totp/confirm); the
+ *     recovery codes are shown once, then `afterCodes` (with the Stayverz API: sign in again, so the new session
+ *     carries the two-step mark).
+ */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { useT } from "@/lib/i18n/client";
+import { finishSignInAction } from "@/features/auth/actions";
 import { disableTwoFactorAction, regenerateRecoveryCodesAction, verifyTwoFactorAction } from "../two-factor-actions";
 
 /** Recovery codes, shown once. */
@@ -23,8 +34,11 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
   );
 }
 
-/** Six-digit authenticator code (or a recovery code); on success the console opens. */
-export function TwoFactorForm({ next, enrolled }: { next: string; enrolled: boolean }) {
+/**
+ * Six-digit authenticator code (or a recovery code); on success the console opens.
+ * `afterCodes`: where "I saved my codes" goes after set-up (a full page load, since it may be a route handler).
+ */
+export function TwoFactorForm({ next, enrolled, mode = "session", afterCodes }: { next: string; enrolled: boolean; mode?: "session" | "sign-in"; afterCodes?: string }) {
   const t = useT();
   const router = useRouter();
   const [code, setCode] = useState("");
@@ -32,15 +46,16 @@ export function TwoFactorForm({ next, enrolled }: { next: string; enrolled: bool
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [codes, setCodes] = useState<string[] | null>(null);
-  const go = () => {
-    router.replace(next);
+  const go = (to = next) => {
+    router.replace(to);
     router.refresh();
   };
   if (codes) {
     return (
       <div className="grid gap-4">
         <RecoveryCodes codes={codes} />
-        <Button onClick={go}>{t("admin.twoFactor.savedCodes")}</Button>
+        {afterCodes ? <p className="text-small text-ink-secondary">{t("admin.twoFactor.signInAgainNote")}</p> : null}
+        <Button onClick={() => (afterCodes ? window.location.assign(afterCodes) : go())}>{t("admin.twoFactor.savedCodes")}</Button>
       </div>
     );
   }
@@ -51,6 +66,17 @@ export function TwoFactorForm({ next, enrolled }: { next: string; enrolled: bool
         event.preventDefault();
         setPending(true);
         setError(null);
+        if (mode === "sign-in") {
+          const finished = await finishSignInAction(code);
+          if (finished.ok) {
+            go(finished.data.destination);
+            return;
+          }
+          setPending(false);
+          setCode("");
+          setError(finished.message);
+          return;
+        }
         const outcome = await verifyTwoFactorAction(code);
         if (outcome.ok) {
           if (outcome.data.recoveryCodes.length > 0) {

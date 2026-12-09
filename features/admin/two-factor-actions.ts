@@ -18,15 +18,21 @@ const RECOVERY = /^[A-Z0-9]{4}-?[A-Z0-9]{4}$/;
 
 async function codeError<T>(error: unknown): Promise<ActionResult<T>> {
   const { t } = await getRequestI18n();
-  const locked = isApiError(error) && error.fieldErrors?.code === "locked";
+  // Stayverz API errors carry their own code (apiCode); the sample-data service is matched by its text
+  const apiCode = isApiError(error) ? error.apiCode : "";
+  const locked = (isApiError(error) && error.fieldErrors?.code === "locked") || apiCode === "ACCOUNT_LOCKED";
   const text = isApiError(error) ? error.message : "";
   const message = locked
     ? t("admin.twoFactor.locked")
-    : text === "That code is not right."
+    : apiCode === "MFA_CODE_INVALID" || text === "That code is not right."
       ? t("admin.twoFactor.wrongCode")
-      : text.includes("requires")
-        ? t("admin.twoFactor.requiredByPlatform")
-        : userMessageFor(error, t);
+      : apiCode === "MFA_SIGN_IN_AGAIN"
+        ? t("admin.twoFactor.signInAgain")
+        : apiCode === "MFA_DISABLE_NEEDS_PASSWORD"
+          ? t("admin.twoFactor.disableNeedsPassword")
+          : text.includes("requires")
+            ? t("admin.twoFactor.requiredByPlatform")
+            : userMessageFor(error, t);
   return { ok: false, message, fieldErrors: { code: message } };
 }
 

@@ -16,6 +16,8 @@ export interface SessionUser {
 export interface Credentials {
   email: string;
   password: string;
+  /** This browser, so the API can list signed-in devices (Account → Devices). Stayverz API only. */
+  device?: { platform: "web"; fingerprint: string; name?: string };
 }
 
 /**
@@ -26,4 +28,12 @@ export interface Credentials {
 export interface AuthSession {
   token: string;
   user: SessionUser;
+  /**
+   * Stayverz API only: the one-use refresh token (kept in its own HttpOnly cookie), and how many seconds the
+   * access token lives. The sample-data sign-in leaves them out.
+   */
+  refreshToken?: string;
+  expiresIn?: number;
+  /** When the refresh token stops working (ISO time), so its cookie expires with it. */
+  refreshExpiresAt?: string;
 }

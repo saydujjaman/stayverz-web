@@ -400,6 +400,38 @@ export interface AdminOverview {
   recentUsers: AdminUser[];
   pendingVerifications: AdminUser[];
   recentTickets: SupportTicket[];
+  /**
+   * Only from the Stayverz API (GET /v1/admin/dashboard): what this staff member's permissions let the API show,
+   * today's arrivals, the newest bookings and the work queues. Absent with sample data.
+   */
+  live?: LiveDashboard;
+}
+
+/** The Stayverz API dashboard parts that have no place in the sample-data overview. */
+export interface LiveDashboard {
+  generatedAt: string;
+  /** Sections the API sent (each needs its own permission); a missing one is hidden, not shown as zero. */
+  sections: { people: boolean; listings: boolean; bookings: boolean; money: boolean };
+  newUsersThisMonth: number;
+  today: { checkIns: number; checkOuts: number; staying: number; newBookings: number };
+  recentBookings: LiveBooking[];
+  /** Work waiting for staff, only the ones this person may act on (key e.g. listing_reviews). */
+  queues: { key: string; count: number }[];
+  payoutsWaitingCount: number;
+}
+
+export interface LiveBooking {
+  id: string;
+  code: string;
+  guestName: string;
+  listingTitle: string;
+  checkIn: IsoDate;
+  checkOut: IsoDate;
+  /** Taka. */
+  total: number;
+  status: ReservationStatus;
+  /** The API's own booking status (e.g. pending_payment), for the tooltip. */
+  apiStatus: string;
 }
 
 // ---------------------------------------------------------------- coupons and offers

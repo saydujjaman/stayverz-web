@@ -32,7 +32,16 @@ export function LoginForm({ demo = null }: LoginFormProps) {
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
-  const sessionEnded = searchParams.get("reason") === "expired" && !state.message;
+  // why the sign-in page opened: session ended, two-step just turned on, or the two-step code page timed out
+  const reason = state.message ? null : searchParams.get("reason");
+  const notice =
+    reason === "expired"
+      ? t("auth.signInToContinue")
+      : reason === "two_step_on"
+        ? t("auth.twoStepOnSignInAgain")
+        : reason === "two_step_expired"
+          ? t("auth.twoStepExpired")
+          : null;
 
   function chooseDemoAccount(role: Role, email: string) {
     if (!demo || !emailRef.current || !passwordRef.current) return;
@@ -75,9 +84,9 @@ export function LoginForm({ demo = null }: LoginFormProps) {
           </div>
         </fieldset>
       ) : null}
-      {sessionEnded ? (
+      {notice ? (
         <p role="status" className="rounded-control bg-surface-subtle px-4 py-3 text-small text-ink-secondary">
-          {t("auth.signInToContinue")}
+          {notice}
         </p>
       ) : null}
       {state.message ? (

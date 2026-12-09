@@ -92,7 +92,9 @@
     "email": "Email",
     "password": "Password",
     "signIn": "Sign in",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "twoStepOnSignInAgain": "Two-step sign-in is on. Sign in again and enter the code from your authenticator app.",
+    "twoStepExpired": "That sign-in took too long. Enter your email and password again."
   },
   "messages": {
     "chooseConversation": "Choose a conversation first.",
@@ -500,7 +502,9 @@
     "consoleName": "Stayverz Admin",
     "mock": {
       "badge": "Mock data",
-      "explain": "The console is running on mock data. Changes are kept in server memory only and nothing is sent to a real backend."
+      "explain": "The console is running on mock data. Changes are kept in server memory only and nothing is sent to a real backend.",
+      "badgeHybrid": "Some screens use sample data",
+      "explainHybrid": "Sign-in, the menu, the dashboard and page help use the Stayverz API. Other screens still show sample data until they are moved."
     },
     "noAccess": {
       "title": "You don't have access to this page",
@@ -887,7 +891,8 @@
       "pendingCount": "{count} waiting for review",
       "awaitingReviewNone": "No listings waiting for review",
       "pendingPayoutsSuffix": "still pending",
-      "recentReservations": "Recent reservations"
+      "recentReservations": "Recent reservations",
+      "userSplitLive": "{hosts} hosts · {guests} guests · {fresh} new this month"
     },
     "finance": {
       "title": "Finance",
@@ -2320,7 +2325,11 @@
       "newCodes": "New recovery codes",
       "turnOff": "Turn off 2FA",
       "disabled": "Two-step sign-in turned off",
-      "requiredByPlatform": "Two-step sign-in is required for all staff, so it can't be turned off."
+      "requiredByPlatform": "Two-step sign-in is required for all staff, so it can't be turned off.",
+      "signInAgainNote": "Next, sign in again with your password and a code from the app. Admin tools open after that.",
+      "signInAgain": "Your sign-in has two-step on now. Sign out and sign in again with a code.",
+      "disableNeedsPassword": "Turning two-step sign-in off also needs your password. This moves to Account → Security soon.",
+      "otherAccount": "Use another account"
     },
     "security": {
       "title": "Sign-in security",
@@ -2623,6 +2632,28 @@
       "editTitle": "Permissions for {name}",
       "updated": "Co-host permissions updated.",
       "addExisting": "Add existing co-host"
+    },
+    "queue": {
+      "note": "Waiting for staff",
+      "verifications": "Identity checks",
+      "listing_reviews": "Listings to review",
+      "approvals": "Approvals waiting",
+      "payouts_to_recommend": "Payouts to recommend",
+      "payouts_to_approve": "Payouts to approve",
+      "payouts_to_pay": "Payouts to send",
+      "refunds_need_help": "Refunds that need help",
+      "claims": "Open claims",
+      "chargebacks": "Open chargebacks",
+      "support_cases": "Open support cases",
+      "risk_flags": "Risk flags",
+      "ai_orders": "AI package orders"
+    },
+    "today": {
+      "title": "Today",
+      "checkIns": "Arriving",
+      "checkOuts": "Leaving",
+      "staying": "Staying tonight",
+      "newBookings": "New bookings"
     }
   },
   "cms": {
@@ -3183,5 +3214,22 @@
       "alreadyCurrent": "That version is already live.",
       "asset": "One of the files is no longer available. Upload it again."
     }
+  },
+  "help": {
+    "open": "Open help for this page",
+    "button": "Help",
+    "title": "Help",
+    "close": "Close help",
+    "loading": "Loading help…",
+    "none": "This page has no help written yet. You can still take the tour below.",
+    "otherLanguage": "This help is not written in your language yet, so it is shown in the other language.",
+    "startGetStarted": "Show me around",
+    "startTour": "Tour: {name}",
+    "stepOf": "Step {step} of {total}",
+    "closeTour": "Close the tour",
+    "skip": "Skip tour",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done"
   }
 }

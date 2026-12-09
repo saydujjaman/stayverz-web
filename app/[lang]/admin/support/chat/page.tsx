@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { NoAccess, PageHeader, TextLink } from "@/components/admin/ui";
 import { hasPermission } from "@/config/admin-permissions";
-import { serverEnv } from "@/config/env";
 import { ChatConsole } from "@/features/admin/components/chat-console";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, isMockData } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { getI18n } from "@/lib/i18n/server";
 import { adminPage } from "@/components/admin/admin-page";
@@ -21,7 +20,7 @@ async function ChatPage() {
   return (
     <>
       <PageHeader title={t("admin.nav.chat")} description={<>{t("admin.chat.subtitle")} <TextLink href="/admin/support/conversations">{t("admin.chat.tableView")}</TextLink></>} />
-      <ChatConsole initial={inbox} canRead={canRead} canManage={hasPermission(staff.permissions, "support.manage")} isMock={serverEnv.dataSource === "mock"} />
+      <ChatConsole initial={inbox} canRead={canRead} canManage={hasPermission(staff.permissions, "support.manage")} isMock={isMockData()} />
     </>
   );
 }

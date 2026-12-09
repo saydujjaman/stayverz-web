@@ -8,7 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ADMIN_HOME } from "@/config/admin-navigation";
 import { ROLE_LABEL } from "@/config/roles";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
-import { isMockData } from "@/lib/api/admin";
+import { HelpCenter } from "@/features/help/components/help-center";
+import { isLiveArea, isMockData } from "@/lib/api/admin";
 import { requireStaff } from "@/lib/auth/admin";
 import { getI18n } from "@/lib/i18n/server";
 import { initialsOf } from "@/lib/format/text";
@@ -55,10 +56,13 @@ export async function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/search" className="flex size-9 items-center justify-center rounded-full text-ink-secondary hover:bg-surface-subtle sm:hidden" aria-label={t("admin.search.label")}>
               <Search className="size-5" aria-hidden="true" />
             </Link>
+            {/* help on every page + guided tours (Stayverz API, config/live-areas.ts → help) */}
+            {isLiveArea("help") ? <HelpCenter /> : null}
             {isMockData() ? (
-              <span className="hidden items-center gap-1.5 rounded-full bg-warning-tint px-2.5 py-1 text-[12px] font-medium text-warning ring-1 ring-inset ring-warning/15 sm:inline-flex" title={t("admin.mock.explain")}>
+              // all sample data, or (api mode in development) only the areas not moved to the API yet
+              <span className="hidden items-center gap-1.5 rounded-full bg-warning-tint px-2.5 py-1 text-[12px] font-medium text-warning ring-1 ring-inset ring-warning/15 sm:inline-flex" title={t(isLiveArea("adminAccess") ? "admin.mock.explainHybrid" : "admin.mock.explain")}>
                 <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
-                {t("admin.mock.badge")}
+                {t(isLiveArea("adminAccess") ? "admin.mock.badgeHybrid" : "admin.mock.badge")}
               </span>
             ) : null}
             <Suspense fallback={null}>

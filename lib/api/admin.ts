@@ -2,7 +2,8 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { serverEnv } from "@/config/env";
-import { adminOpsService, adminService, publicBlogService } from "@/services";
+import { adminOpsService, adminService, isLive, publicBlogService, usesSampleData } from "@/services";
+import type { LiveArea } from "@/config/live-areas";
 import type { AdminOpsService } from "@/services/admin-ops-contract";
 import type { AdminService } from "@/services/admin-contract";
 import type { BlogLocale, PublicBlogPost } from "@/types/admin";
@@ -40,7 +41,21 @@ export async function getPublicBlogPost(slug: string, locale: BlogLocale): Promi
   return publicBlogService().post(slug, locale);
 }
 
-/** True when the console shows development sample data instead of the backend. */
+/**
+ * True when some screens show development sample data instead of the Stayverz API: always with
+ * STAYVERZ_API_MODE=mock, and during development in "api" mode for the areas not moved yet
+ * (config/live-areas.ts). The console shows a badge while this is true.
+ */
 export function isMockData(): boolean {
+  return usesSampleData();
+}
+
+/** True when this area already uses the Stayverz API (config/live-areas.ts). */
+export function isLiveArea(area: LiveArea): boolean {
+  return isLive(area);
+}
+
+/** True when everything is sample data (STAYVERZ_API_MODE=mock), e.g. demo codes may be shown. */
+export function isAllSampleData(): boolean {
   return serverEnv.dataSource === "mock";
 }

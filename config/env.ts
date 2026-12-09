@@ -63,7 +63,7 @@ interface ApiBaseUrlConfig {
 
 /**
  * The API origin must be an absolute http(s) origin without a path (endpoint
- * paths already carry /api/v1). An invalid value is treated as unset, so API
+ * paths already carry /v1). An invalid value is treated as unset, so API
  * calls fail with "not configured" instead of calling a wrong address.
  */
 function readApiBaseUrl(value: string | undefined): ApiBaseUrlConfig {
@@ -81,7 +81,7 @@ function readApiBaseUrl(value: string | undefined): ApiBaseUrlConfig {
   if (url.pathname.replace(/\/+$/, "") !== "" || url.search !== "" || url.hash !== "") {
     return {
       value: "",
-      problem: "NEXT_PUBLIC_API_BASE_URL must be the API origin only (no path): endpoint paths already include /api/v1.",
+      problem: "NEXT_PUBLIC_API_BASE_URL must be the API origin only (no path): endpoint paths already include /v1.",
     };
   }
   return { value: url.origin, problem: null };

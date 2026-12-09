@@ -1,6 +1,6 @@
-import { serverEnv } from "@/config/env";
 import { cmsApi } from "@/lib/api/cms";
 import { readMediaFile } from "@/mocks/cms/store";
+import { isMockData } from "@/lib/api/admin";
 
 /**
  * Development only: serves images uploaded to the mock media store. In API
@@ -8,7 +8,7 @@ import { readMediaFile } from "@/mocks/cms/store";
  * so nothing here can stand in for the real delivery path.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string; file: string }> }): Promise<Response> {
-  if (serverEnv.dataSource !== "mock") return new Response(null, { status: 404 });
+  if (!isMockData()) return new Response(null, { status: 404 });
   const { id } = await params;
   const media = await cmsApi().media.get(id);
   const bytes = media ? readMediaFile(id) : null;

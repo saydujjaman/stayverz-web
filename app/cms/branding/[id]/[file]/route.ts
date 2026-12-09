@@ -1,6 +1,6 @@
-import { serverEnv } from "@/config/env";
 import { readMediaFile } from "@/mocks/cms/store";
 import { mockBrandAsset } from "@/services/mock/branding";
+import { isMockData } from "@/lib/api/admin";
 
 /**
  * Development only: serves brand files uploaded to the mock store. In API
@@ -8,7 +8,7 @@ import { mockBrandAsset } from "@/services/mock/branding";
  * SVG is served with a CSP that blocks scripts even if one slipped through.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string; file: string }> }): Promise<Response> {
-  if (serverEnv.dataSource !== "mock") return new Response(null, { status: 404 });
+  if (!isMockData()) return new Response(null, { status: 404 });
   const { id } = await params;
   const asset = mockBrandAsset(id);
   const bytes = asset ? readMediaFile(id) : null;

@@ -2,8 +2,7 @@
 
 import type { AdminPermission } from "@/config/admin-permissions";
 import { hasPermission } from "@/config/admin-permissions";
-import { serverEnv } from "@/config/env";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, isMockData } from "@/lib/api/admin";
 import { isApiError, userMessageFor } from "@/lib/api/errors";
 import type { ActionResult } from "@/lib/api/types";
 import { contextFor, requirePermission } from "@/lib/auth/admin";
@@ -113,7 +112,7 @@ export async function chatHistoryAction(id: string): Promise<ActionResult<AuditE
 
 /** Mock mode only: a participant "writes" a message, so the realtime updates can be seen. */
 export async function simulateIncomingAction(id: string): Promise<ActionResult<null>> {
-  if (serverEnv.dataSource !== "mock" || !ID.test(id)) return bad();
+  if (!isMockData() || !ID.test(id)) return bad();
   return act("support.view", null, async () => {
     const { simulateChatMessage } = await import("@/services/mock/admin");
     simulateChatMessage(id);

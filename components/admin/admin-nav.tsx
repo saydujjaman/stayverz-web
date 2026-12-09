@@ -38,6 +38,8 @@ export function AdminNavList({ permissions, onNavigate }: { permissions: AdminPe
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       title={t(item.label)}
+                      // tour mark for the get-started tour (config/admin-navigation.ts); only on the sidebar copy
+                      data-tour={onNavigate ? undefined : item.tour}
                       className={cn(
                         "relative flex h-9 items-center gap-3 rounded-sm px-3 text-[13.5px] font-medium transition-colors group-data-[nav=collapsed]/shell:justify-center group-data-[nav=collapsed]/shell:px-0",
                         active

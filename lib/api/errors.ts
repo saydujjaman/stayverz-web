@@ -20,19 +20,43 @@ export class ApiError extends Error {
   readonly code: ApiErrorCode;
   readonly status: number;
   readonly fieldErrors: FieldErrors;
+  /**
+   * The Stayverz API's own error code (problem+json `code`), e.g. MFA_CODE_INVALID, MFA_REQUIRED. Empty for
+   * errors the frontend creates itself. Pages check this, never the message text.
+   */
+  readonly apiCode: string;
 
   /**
    * `message` is the backend's text (already in the user's language, from
    * Accept-Language). Errors the frontend creates itself leave it empty and
    * are translated by code (`errors.<code>` in the dictionaries).
    */
-  constructor(code: ApiErrorCode, message = "", status = 0, fieldErrors: FieldErrors = {}) {
+  constructor(code: ApiErrorCode, message = "", status = 0, fieldErrors: FieldErrors = {}, apiCode = "") {
     super(message);
     this.name = "ApiError";
     this.code = code;
     this.status = status;
     this.fieldErrors = fieldErrors;
+    this.apiCode = apiCode;
   }
+}
+
+/**
+ * Sign-in needs the two-step code: the password was right and the API answered { mfaRequired, mfaToken }.
+ * The sign-in action keeps the token in a short HttpOnly cookie and opens the code page (/admin-verify).
+ */
+export class TwoStepRequired extends Error {
+  readonly mfaToken: string;
+
+  constructor(mfaToken: string) {
+    super("two_step_required");
+    this.name = "TwoStepRequired";
+    this.mfaToken = mfaToken;
+  }
+}
+
+export function isTwoStepRequired(error: unknown): error is TwoStepRequired {
+  return error instanceof TwoStepRequired;
 }
 
 export function isApiError(error: unknown): error is ApiError {

@@ -7,7 +7,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { hasPermission, type AdminPermission } from "@/config/admin-permissions";
 import { ROLE_HOME } from "@/config/roles";
-import { LOGIN_PATH, REFRESH_PATH, SESSION_COOKIE } from "@/config/session";
+import { LOGIN_PATH, REFRESH_COOKIE, REFRESH_PATH, SESSION_COOKIE } from "@/config/session";
 import { adminApi, adminOpsApi } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/errors";
 import { getSessionUser } from "@/lib/auth/session";
@@ -33,7 +33,7 @@ export const requireStaff = cache(async (): Promise<AdminProfile> => {
 export const staffSession = cache(async (): Promise<{ user: SessionUser; sessionKey: string; status: TwoFactorStatus }> => {
   const user = await getSessionUser();
   const jar = await cookies();
-  if (!user) redirect(jar.has(SESSION_COOKIE) ? REFRESH_PATH : `${LOGIN_PATH}?reason=expired`);
+  if (!user) redirect(jar.has(SESSION_COOKIE) || jar.has(REFRESH_COOKIE) ? REFRESH_PATH : `${LOGIN_PATH}?reason=expired`);
   if (user.role !== "admin" && user.role !== "super_admin") redirect(ROLE_HOME[user.role]);
   await connection(); // the 2FA state depends on the clock (verified-session expiry, lockouts)
   const sessionKey = createHash("sha256").update(jar.get(SESSION_COOKIE)?.value ?? "").digest("hex").slice(0, 32);

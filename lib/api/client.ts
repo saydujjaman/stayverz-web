@@ -1,3 +1,15 @@
+/*
+ * File: lib/api/client.ts — the one place the web server talks HTTP to the Stayverz API.
+ *
+ * Why: every live screen goes through here, so the API's conventions are handled once:
+ *   - routes start with /v1 (config/api.ts), bodies are plain JSON (no { success, data } envelope);
+ *   - 204 No Content means "done, nothing to return" and comes back as null;
+ *   - errors are RFC 9457 problem+json: { type, title, status, detail, code, errors: [{ field, messages }] }.
+ *     They are thrown as ApiError with the HTTP status mapped to a frontend code, the API's own code kept in
+ *     `apiCode` (e.g. MFA_REQUIRED) and the first message per field in `fieldErrors`;
+ *   - the signed-in person's access token (HttpOnly cookie) is sent as "Authorization: Bearer …".
+ * Runs on the server only. Money stays in paisa here; adapters (services/stayverz/) turn it into taka.
+ */
 import "server-only";
 
 import { cookies } from "next/headers";
@@ -22,23 +34,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-/** Reads `errors: [{ field, message }]` from the error envelope into a field → message map. */
+/**
+ * Reads the problem+json `errors` list into a field → first message map. The Stayverz API sends
+ * `{ field, messages: [..] }`; a single `message` string is accepted too.
+ */
 function readFieldErrors(value: unknown): Record<string, string> {
   const result: Record<string, string> = {};
   if (!Array.isArray(value)) return result;
   for (const item of value) {
-    if (isRecord(item) && typeof item.field === "string" && typeof item.message === "string" && !(item.field in result)) {
-      result[item.field] = item.message;
-    }
+    if (!isRecord(item) || typeof item.field !== "string" || item.field in result) continue;
+    const first = Array.isArray(item.messages) ? item.messages.find((m) => typeof m === "string") : item.message;
+    if (typeof first === "string") result[item.field] = first;
   }
   return result;
 }
 
-function toApiError(status: number, payload: unknown): ApiError {
+/** Turns an error response (problem+json, or anything else) into an ApiError. */
+export function toApiError(status: number, payload: unknown): ApiError {
   const code = codeForStatus(status);
   const body = isRecord(payload) ? payload : null;
-  const message = body && typeof body.message === "string" ? body.message : "";
-  return new ApiError(code, message, status, readFieldErrors(body?.errors));
+  // problem+json puts the readable text in `detail`; `message` is accepted for older shapes.
+  const message = body && typeof body.detail === "string" ? body.detail : body && typeof body.message === "string" ? body.message : "";
+  const apiCode = body && typeof body.code === "string" ? body.code : "";
+  return new ApiError(code, message, status, readFieldErrors(body?.errors), apiCode);
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -56,21 +74,21 @@ async function readJson(response: Response): Promise<unknown> {
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /**
- * The one place the frontend talks HTTP to the Node.js API. Runs on the server
- * only and forwards the user's session token as a bearer token. Public requests
- * (`authenticated: false`) never read cookies, so they can be cached.
+ * Sends one request. Forwards the person's access token as a bearer token unless `authenticated: false`
+ * (public calls never read cookies, so they can be cached). A token passed in `options.token` wins over the
+ * cookie: sign-in uses it right after the API hands out a new token, before the cookie reaches the browser.
  */
 async function send(path: string, options: RequestOptions, accept: string): Promise<Response> {
   // Read the session first: it marks authenticated renders as request-time, so builds never call the API.
   const cookieStore = options.authenticated === false ? null : await cookies();
-  const token = cookieStore?.get(SESSION_COOKIE)?.value ?? null;
+  const token = options.token ?? cookieStore?.get(SESSION_COOKIE)?.value ?? null;
   if (!serverEnv.apiBaseUrl) {
     throw new ApiError("not_configured");
   }
 
   // The backend answers in this language (messages, content). Public calls pass it explicitly.
   const language = options.locale ?? cookieStore?.get(LOCALE_COOKIE)?.value ?? DEFAULT_LOCALE;
-  const headers = new Headers({ Accept: accept, "Accept-Language": language });
+  const headers = new Headers({ Accept: `${accept}, application/problem+json`, "Accept-Language": language });
   const isForm = options.body instanceof FormData;
   if (options.body !== undefined && !isForm) headers.set("Content-Type", "application/json");
 
@@ -95,19 +113,16 @@ async function send(path: string, options: RequestOptions, accept: string): Prom
 }
 
 /**
- * Calls a JSON endpoint. Bodies use the `ApiResponse` envelope (types/api);
- * this returns its `data` as `unknown`, and callers narrow it with a parser.
- * Failures (401, 403, 404, 422, 429, 500, timeouts and network errors) are
- * thrown as `ApiError`.
+ * Calls a JSON endpoint and returns its body as `unknown` (null for 204 or an empty body); callers narrow it
+ * with a parser (services/stayverz/parse.ts). Failures (400, 401, 403, 404, 409, 422, 429, 5xx, timeouts and
+ * network errors) are thrown as ApiError.
  */
 export async function apiRequest(path: string, options: RequestOptions = {}): Promise<unknown> {
   const response = await send(path, options, "application/json");
+  if (response.status === 204) return null;
   const payload = await readJson(response);
   if (!response.ok) throw toApiError(response.status, payload);
-  if (!isRecord(payload) || payload.success !== true || !("data" in payload)) {
-    throw toApiError(isRecord(payload) && payload.success === false ? 422 : 500, payload);
-  }
-  return payload.data;
+  return payload;
 }
 
 /** Calls a streaming endpoint (`text/event-stream`) and returns its body unread. */

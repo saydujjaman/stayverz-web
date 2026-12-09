@@ -1,7 +1,6 @@
 "use server";
 
-import { serverEnv } from "@/config/env";
-import { adminOpsApi } from "@/lib/api/admin";
+import { adminOpsApi, isMockData } from "@/lib/api/admin";
 import { ApiError, isApiError, userMessageFor } from "@/lib/api/errors";
 import type { ActionResult } from "@/lib/api/types";
 import { contextFor, requirePermission } from "@/lib/auth/admin";
@@ -48,7 +47,7 @@ export async function adjustReferralAction(id: string, values: Record<string, st
  */
 export async function simulateSignupAction(values: Record<string, string>, reason: string): Promise<ActionResult<{ id: string }>> {
   const { t } = await getRequestI18n();
-  if (serverEnv.dataSource !== "mock") return { ok: false, message: t("admin.validation.badRequest") };
+  if (!isMockData()) return { ok: false, message: t("admin.validation.badRequest") };
   const name = (values.name ?? "").trim().slice(0, 80);
   const email = (values.email ?? "").trim().toLowerCase().slice(0, 120);
   const code = (values.code ?? "").trim().toUpperCase();

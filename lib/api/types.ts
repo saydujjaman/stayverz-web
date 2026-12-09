@@ -10,6 +10,8 @@ export interface RequestOptions {
   authenticated?: boolean;
   /** Language for Accept-Language; authenticated calls default to the saved preference. */
   locale?: string;
+  /** Use this access token instead of the session cookie (right after sign-in, before the cookie is set). */
+  token?: string;
 }
 
 /** Result of a mutation that a form or optimistic UI can act on. */

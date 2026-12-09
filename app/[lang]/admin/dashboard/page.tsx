@@ -1,4 +1,15 @@
-import { AlertTriangle, ArrowLeftRight, ArrowRight, BadgePercent, CalendarCheck2, CalendarPlus, CheckCheck, FilePlus2, Gift, Handshake, House, LifeBuoy, PauseCircle, Scale, UserPlus, Users, Wallet, WalletCards, type LucideIcon } from "lucide-react";
+/*
+ * File: app/[lang]/admin/dashboard/page.tsx — the admin dashboard (/admin/dashboard).
+ *
+ * Why: the first screen staff see: headline figures, what needs attention, booking mix, platform health and
+ * the newest bookings — each part only for staff whose permissions allow it.
+ *
+ * Data: with the Stayverz API (config/live-areas.ts → adminDashboard) one call, GET /v1/admin/dashboard,
+ * fills the page (services/stayverz/admin.ts): money is this month's, in taka; "Needs attention" lists the
+ * API's work queues; a "Today" strip shows arrivals, departures and guests staying. With sample data the
+ * older overview, operations summary and reservation list are used.
+ */
+import { AlertTriangle, ArrowLeftRight, ArrowRight, BadgePercent, Bot, CalendarCheck2, CalendarPlus, CheckCheck, FilePlus2, Gift, Handshake, House, LifeBuoy, PauseCircle, Scale, ShieldAlert, Undo2, UserPlus, Users, Wallet, WalletCards, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RevenueChart } from "@/components/admin/revenue-chart";
@@ -7,7 +18,7 @@ import { Delta, EmptyState, NoAccess, PageHeader, Panel, StatusBadge, TextLink }
 import { ButtonLink } from "@/components/ui/button";
 import { ROLE_LABEL } from "@/config/roles";
 import { hasPermission, type AdminPermission } from "@/config/admin-permissions";
-import { adminApi, adminOpsApi, isMockData } from "@/lib/api/admin";
+import { adminApi, adminOpsApi, isLiveArea } from "@/lib/api/admin";
 import { actorOf, staffWith } from "@/lib/auth/admin";
 import { dayOf, todayInDhaka } from "@/lib/admin/format";
 import { getI18n } from "@/lib/i18n/server";
@@ -15,7 +26,7 @@ import type { MessageKey } from "@/lib/i18n/translate";
 import { cn } from "@/lib/utils/cn";
 import { addMonths, monthOf } from "@/lib/dates/iso-date";
 import { monthChange } from "@/lib/admin/month-change";
-import type { ReservationStatus } from "@/types/admin";
+import type { LiveDashboard, ReservationStatus } from "@/types/admin";
 import { adminPage } from "@/components/admin/admin-page";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,6 +54,49 @@ const BOOKING_ORDER: { status: ReservationStatus; bar: string }[] = [
 
 type Tone = "neutral" | "warning" | "danger";
 
+/**
+ * The Stayverz API's work queues (GET /v1/admin/dashboard → queues) as "Needs attention" rows: label, where in
+ * the console the work is done, icon and how urgent a non-zero count is. A queue without a console page yet
+ * has no link. The API only sends queues the staff member may act on.
+ */
+const QUEUE_ROWS: Record<string, { label: MessageKey; href?: string; icon: LucideIcon; tone: Tone }> = {
+  verifications: { label: "admin.queue.verifications", href: "/admin/hosts?status=pending", icon: Users, tone: "warning" },
+  listing_reviews: { label: "admin.queue.listing_reviews", href: "/admin/listings?status=pending", icon: House, tone: "warning" },
+  approvals: { label: "admin.queue.approvals", href: "/admin/approvals?status=pending", icon: CheckCheck, tone: "warning" },
+  payouts_to_recommend: { label: "admin.queue.payouts_to_recommend", href: "/admin/finance/payouts?status=pending", icon: WalletCards, tone: "warning" },
+  payouts_to_approve: { label: "admin.queue.payouts_to_approve", href: "/admin/finance/payouts?status=pending", icon: WalletCards, tone: "warning" },
+  payouts_to_pay: { label: "admin.queue.payouts_to_pay", href: "/admin/finance/payouts?status=pending", icon: WalletCards, tone: "warning" },
+  refunds_need_help: { label: "admin.queue.refunds_need_help", href: "/admin/finance/refunds", icon: Undo2, tone: "danger" },
+  claims: { label: "admin.queue.claims", href: "/admin/resolution", icon: Scale, tone: "danger" },
+  chargebacks: { label: "admin.queue.chargebacks", href: "/admin/finance/transactions", icon: ArrowLeftRight, tone: "danger" },
+  support_cases: { label: "admin.queue.support_cases", href: "/admin/support?status=open", icon: LifeBuoy, tone: "warning" },
+  risk_flags: { label: "admin.queue.risk_flags", icon: ShieldAlert, tone: "danger" },
+  ai_orders: { label: "admin.queue.ai_orders", icon: Bot, tone: "warning" },
+};
+
+/** Today's arrivals, departures, guests staying and new bookings (Bangladesh time), from the API. */
+function TodayStrip({ today, t, format }: { today: LiveDashboard["today"]; t: (key: MessageKey) => string; format: { number: (n: number) => string } }) {
+  const items: { label: MessageKey; value: number }[] = [
+    { label: "admin.today.checkIns", value: today.checkIns },
+    { label: "admin.today.checkOuts", value: today.checkOuts },
+    { label: "admin.today.staying", value: today.staying },
+    { label: "admin.today.newBookings", value: today.newBookings },
+  ];
+  return (
+    <section aria-label={t("admin.today.title")} className="mt-6 rounded-card border border-border/80 bg-surface px-5 py-4 shadow-card">
+      <p className="text-[13px] font-medium text-ink-subtle">{t("admin.today.title")}</p>
+      <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        {items.map((item) => (
+          <div key={item.label} className="min-w-0">
+            <dt className="truncate text-[12px] text-ink-subtle">{t(item.label)}</dt>
+            <dd className="text-[20px] font-semibold tabular-nums tracking-[-0.01em] text-ink">{format.number(item.value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 function Kpi({ label, value, icon: Icon, href, children }: { label: string; value: string; icon: LucideIcon; href?: string; children?: React.ReactNode }) {
   const body = (
     <>
@@ -64,13 +118,20 @@ async function AdminDashboardPage() {
   const { staff, allowed } = await staffWith("dashboard.view");
   if (!allowed) return <NoAccess />;
   const can = (permission: AdminPermission) => hasPermission(staff.permissions, permission);
-  const [{ t, format }, data, ops, latest] = await Promise.all([
+  const liveDashboard = isLiveArea("adminDashboard");
+  const [{ t, format }, data, ops, sampleLatest] = await Promise.all([
     getI18n(),
     adminApi().overview(),
     adminOpsApi().overview(actorOf(staff)),
-    can("reservations.view") ? adminApi().reservations.list({ page: 1, pageSize: 5, sort: "createdAt", dir: "desc" }) : null,
+    // with the API the newest bookings come with the dashboard itself
+    can("reservations.view") && !liveDashboard ? adminApi().reservations.list({ page: 1, pageSize: 5, sort: "createdAt", dir: "desc" }) : null,
   ]);
   const { users, listings, reservations, finance } = data;
+  const live = data.live;
+  // one shape for the "recent reservations" panel, from either source (the API list has no host name)
+  const latest = live
+    ? { items: live.recentBookings.map((b) => ({ ...b, hostName: "" })) }
+    : sampleLatest;
   const date = (value: string) => format.date(dayOf(value), "dayMonth");
   // Compare the last completed month with the one before it; the running month is still partial.
   const lastMonth = addMonths(monthOf(todayInDhaka()), -1);
@@ -90,6 +151,15 @@ async function AdminDashboardPage() {
   if (can("finance.view")) attention.push({ key: "holds", label: t("admin.ops.payoutHolds"), note: t("admin.ops.payoutHoldsNote"), count: ops.payoutHolds, tone: ops.payoutHolds ? "danger" : "neutral", icon: PauseCircle });
   if (can("referrals.manage")) attention.push({ key: "referrals", label: t("admin.ops.flaggedReferrals"), note: t("admin.ops.selfReferralCheck"), count: ops.flaggedReferrals, tone: ops.flaggedReferrals ? "warning" : "neutral", href: "/admin/referrals?status=flagged", icon: Gift });
   if (can("providers.manage")) attention.push({ key: "providers", label: t("admin.ops.providerApplications"), note: t("admin.ops.pendingServices", { count: format.number(ops.pendingServices) }), count: ops.pendingProviders, tone: ops.pendingProviders ? "warning" : "neutral", href: "/admin/providers?status=pending", icon: Handshake });
+  if (live) {
+    // the API's queues replace the sample operations summary
+    attention.length = 0;
+    for (const queue of live.queues) {
+      const row = QUEUE_ROWS[queue.key];
+      if (!row) continue;
+      attention.push({ key: queue.key, label: t(row.label), note: t("admin.queue.note"), count: queue.count, tone: queue.count ? row.tone : "neutral", href: row.href, icon: row.icon });
+    }
+  }
   attention.sort((a, b) => Number(b.count > 0) - Number(a.count > 0));
   const openItems = attention.filter((item) => item.count > 0).length;
 
@@ -98,7 +168,7 @@ async function AdminDashboardPage() {
       <PageHeader
         eyebrow={format.date(todayInDhaka(), "long")}
         title={t("admin.overview.title", { name: staff.name.split(" ")[0] ?? staff.name })}
-        description={isMockData() ? t("admin.mock.explain") : t("admin.overview.subtitle")}
+        description={liveDashboard ? t("admin.overview.subtitle") : t("admin.mock.explain")}
         actions={
           <>
             {can("listings.moderate") && listings.pending ? (
@@ -133,10 +203,16 @@ async function AdminDashboardPage() {
             {t("admin.overview.reservationSplit", { confirmed: format.number(reservations.byStatus.confirmed), pending: format.number(reservations.byStatus.pending) })}
           </Kpi>
           <Kpi label={t("admin.overview.totalUsers")} value={format.number(users.total)} icon={Users} href={can("users.view") ? "/admin/hosts" : undefined}>
-            <span className="block truncate">{t("admin.overview.userSplit", { hosts: format.number(users.hosts), coHosts: format.number(users.coHosts), guests: format.number(users.guests) })}</span>
+            <span className="block truncate">
+              {live
+                ? t("admin.overview.userSplitLive", { hosts: format.number(users.hosts), guests: format.number(users.guests), fresh: format.number(live.newUsersThisMonth) })
+                : t("admin.overview.userSplit", { hosts: format.number(users.hosts), coHosts: format.number(users.coHosts), guests: format.number(users.guests) })}
+            </span>
           </Kpi>
         </div>
       </section>
+
+      {live && live.sections.bookings ? <TodayStrip today={live.today} t={t} format={format} /> : null}
 
       <div className="mt-6 grid gap-6 wide:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {can("finance.view") ? (
@@ -267,7 +343,7 @@ async function AdminDashboardPage() {
           <ul className="divide-y divide-border/60">
             {latest.items.map((item) => (
               <li key={item.id}>
-                <Link href={`/admin/reservations/${item.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-surface-subtle/60 desktop:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_120px_112px]">
+                <Link href={live ? "/admin/reservations" /* booking pages move to the API in a later sprint */ : `/admin/reservations/${item.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-surface-subtle/60 desktop:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_120px_112px]">
                   <span className="flex min-w-0 items-center gap-3">
                     <Avatar name={item.guestName} size="sm" />
                     <span className="min-w-0">
@@ -286,6 +362,8 @@ async function AdminDashboardPage() {
         </Panel>
       ) : null}
 
+      {/* transactions, verifications and registrations come with their own areas in later sprints */}
+      {live ? null : (
       <div className="mt-6 grid gap-6 wide:grid-cols-2">
         {can("finance.view") ? (
           <Panel title={t("admin.overview.recentTransactions")} actions={<TextLink href="/admin/finance/transactions">{t("admin.actions.viewAll")}</TextLink>} flush>
@@ -370,6 +448,7 @@ async function AdminDashboardPage() {
           </Panel>
         ) : null}
       </div>
+      )}
       </div>
     </>
   );
