@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { SENSITIVE_PERMISSIONS, type AdminPermission } from "@/config/admin-permissions";
-import { adminApi, adminOpsApi, BLOG_TAG } from "@/lib/api/admin";
+import { adminApi, adminOpsApi, adminUsersApi, BLOG_TAG, isLiveArea } from "@/lib/api/admin";
 import { isApiError, userMessageFor } from "@/lib/api/errors";
 import type { ActionResult } from "@/lib/api/types";
 import { omit } from "@/lib/admin/format";
@@ -89,16 +89,22 @@ async function perform<T>(permission: AdminPermission, reason: unknown, work: (c
 const api = adminApi;
 
 // ------------------------------------------------------------------ users
+// The Users area goes through adminUsersApi(): the Stayverz API once config/live-areas.ts lists "users"
+// (web Sprint 2), otherwise the sample data. Other areas keep using api().users.
 
 export async function createUserAction(input: unknown): Outcome<{ id: string; referralProblem: string | null }> {
   const result = validateUserInput(input);
   if (!result.ok) return invalid(result);
   return perform("users.create", "Account created by admin", async (ctx) => {
     const { referralCode, ...account } = result.value;
-    const user = await api().users.create(account, ctx);
+    const user = await adminUsersApi().create(account, ctx);
     let referralProblem: string | null = null;
-    // Attribution is permanent and checked by the referral service (exists, not self, not already referred).
-    if (referralCode) {
+    // Referrals still use sample data: a live account cannot be linked to a sample referral code yet.
+    if (referralCode && isLiveArea("users")) {
+      const { t } = await getRequestI18n();
+      referralProblem = t("admin.users.referralLater");
+    } else if (referralCode) {
+      // Attribution is permanent and checked by the referral service (exists, not self, not already referred).
       try {
         await adminOpsApi().referrals.attribute(user.id, referralCode, { phone: account.phone || null }, ctx);
       } catch (error) {
@@ -114,7 +120,7 @@ export async function updateUserAction(id: string, input: unknown): Outcome<null
   if (!ID.test(id)) return fail("badRequest");
   if (!result.ok) return invalid(result);
   return perform("users.manage", "", async (ctx) => {
-    await api().users.update(id, result.value, ctx);
+    await adminUsersApi().update(id, result.value, ctx);
     return null;
   });
 }
@@ -122,7 +128,7 @@ export async function updateUserAction(id: string, input: unknown): Outcome<null
 export async function setUserStatusAction(id: string, status: AccountStatus, reason: string): Outcome<null> {
   if (!ID.test(id) || !oneOf(status, ["active", "blocked", "suspended"] as const)) return fail("badRequest");
   return perform("users.manage", reason, async (ctx) => {
-    await api().users.setStatus(id, status, ctx);
+    await adminUsersApi().setStatus(id, status, ctx);
     return null;
   }, { reasonRequired: status !== "active" });
 }
@@ -130,19 +136,19 @@ export async function setUserStatusAction(id: string, status: AccountStatus, rea
 export async function setVerificationAction(id: string, status: VerificationStatus, reason: string): Outcome<null> {
   if (!ID.test(id) || !oneOf(status, ["verified", "rejected", "unverified"] as const)) return fail("badRequest");
   return perform("users.verify", reason, async (ctx) => {
-    await api().users.setVerification(id, status, ctx);
+    await adminUsersApi().setVerification(id, status, ctx);
     return null;
   }, { reasonRequired: status !== "verified" });
 }
 
 export async function accessDocumentsAction(id: string, reason: string) {
   if (!ID.test(id)) return fail<Awaited<ReturnType<ReturnType<typeof api>["users"]["accessDocuments"]>>>("badRequest");
-  return perform("users.documents", reason, (ctx) => api().users.accessDocuments(id, ctx));
+  return perform("users.documents", reason, (ctx) => adminUsersApi().accessDocuments(id, ctx));
 }
 
 export async function passwordResetAction(id: string, reason: string): Outcome<{ sentTo: string }> {
   if (!ID.test(id)) return fail("badRequest");
-  return perform("users.password_reset", reason, (ctx) => api().users.sendPasswordReset(id, ctx));
+  return perform("users.password_reset", reason, (ctx) => adminUsersApi().sendPasswordReset(id, ctx));
 }
 
 export async function setCoHostAction(hostId: string, coHostId: string, scope: CoHostLink["scope"] | null, reason: string, listingIds?: unknown): Outcome<null> {
@@ -559,7 +565,7 @@ export async function createCoHostForHostAction(hostId: string, input: unknown, 
 export async function bulkVerificationAction(ids: unknown, status: VerificationStatus, reason: string): Outcome<BulkResult[]> {
   const list = idList(ids);
   if (!list || !oneOf(status, ["verified", "rejected", "unverified"] as const)) return fail("badRequest");
-  return perform("users.verify", reason, (ctx) => api().users.bulkVerification(list, status, ctx), { reasonRequired: true });
+  return perform("users.verify", reason, (ctx) => adminUsersApi().bulkVerification(list, status, ctx), { reasonRequired: true });
 }
 
 export async function bulkListingStatusAction(ids: unknown, status: ListingModeration, reason: string): Outcome<BulkResult[]> {

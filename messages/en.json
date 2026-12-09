@@ -1124,7 +1124,12 @@
       "walletHistory": "Wallet and credit history",
       "noWalletEntries": "No wallet activity yet",
       "createGuestHelp": "Creates a guest account and emails an invitation to set a password. No password is ever typed or shown here.",
-      "createHostHelp": "Creates a host account and emails an invitation to set a password. Co-hosts are added from the host's page afterwards."
+      "createHostHelp": "Creates a host account and emails an invitation to set a password. Co-hosts are added from the host's page afterwards.",
+      "referralLater": "The account was opened. Referral codes are applied once referrals move to the Stayverz API.",
+      "noPendingCheck": "There is no identity check waiting for this person.",
+      "unverifyLater": "Removing a confirmed identity is not available yet.",
+      "coHostsLater": "Co-hosts move to the Stayverz API in a later sprint.",
+      "createLiveHelp": "The person gets an email and sets their own password with “Forgot password” on the sign-in page. A host appears under Hosts once they have a listing."
     },
     "listings": {
       "title": "Listings",

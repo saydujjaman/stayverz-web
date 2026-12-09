@@ -14,6 +14,7 @@ import { serverEnv } from "@/config/env";
 import { LIVE_AREAS } from "@/config/live-areas";
 import { stayverzAdminLive, stayverzOpsLive } from "./stayverz/admin";
 import { stayverzAuthService } from "./stayverz/auth";
+import { stayverzUsers } from "./stayverz/users";
 import type { AuthService, HostServices, PlatformService, PreferenceService, SeoService } from "./contracts";
 import type { AdminService, PublicBlogService } from "./admin-contract";
 import { disabledAuthService } from "./disabled-auth";
@@ -85,6 +86,14 @@ export function adminService(): AdminService {
     overview: isLive("adminDashboard") ? stayverzAdminLive.overview : base.overview,
     twoFactor: { ...base.twoFactor, ...stayverzAdminLive.twoFactor },
   };
+}
+
+/**
+ * The Users area (hosts, guests, a member's profile and identity check). Live on its own: other sample-data
+ * areas keep using adminService().users, so their sample people still match their sample bookings.
+ */
+export function adminUsersService(): AdminService["users"] {
+  return isLive("users") ? stayverzUsers : adminService().users;
 }
 
 /** Admin operations (approvals, resolution centre, referrals, providers, reports). Server-side only. */

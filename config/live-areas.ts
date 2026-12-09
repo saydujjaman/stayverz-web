@@ -7,7 +7,7 @@
  * With STAYVERZ_API_MODE=mock everything is sample data, as before.
  *
  * Web Sprint 1: sign-in (with two-step), the signed-in person and their permissions, the admin dashboard,
- * and help on every page with guided tours.
+ * and help on every page with guided tours. Web Sprint 2: the Users area.
  */
 export const LIVE_AREAS = {
   /** Sign-in, sign-out, session renewal, the signed-in person (GET /v1/me). */
@@ -18,7 +18,13 @@ export const LIVE_AREAS = {
   adminDashboard: true,
   /** Help on every page and guided tours (GET /v1/help/pages/:key, /v1/help/tours). */
   help: true,
-  // not yet: users, listings, reservations, finance, approvals, content, promos, branding, support, settings …
+  /**
+   * Web Sprint 2: hosts and guests lists, a member's profile and identity check, and the staff actions on them
+   * (GET/POST/PATCH /v1/admin/users…, /v1/admin/verifications…). Screens of other areas that pick a person
+   * (new booking, gift cards …) keep their sample people until their own area moves.
+   */
+  users: true,
+  // not yet: listings, reservations, finance, approvals, content, promos, branding, support, settings …
 } as const;
 
 export type LiveArea = keyof typeof LIVE_AREAS;

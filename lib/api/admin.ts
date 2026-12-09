@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { serverEnv } from "@/config/env";
-import { adminOpsService, adminService, isLive, publicBlogService, usesSampleData } from "@/services";
+import { adminOpsService, adminService, adminUsersService, isLive, publicBlogService, usesSampleData } from "@/services";
 import type { LiveArea } from "@/config/live-areas";
 import type { AdminOpsService } from "@/services/admin-ops-contract";
 import type { AdminService } from "@/services/admin-contract";
@@ -16,6 +16,11 @@ import type { BlogLocale, PublicBlogPost } from "@/types/admin";
  */
 export function adminApi(): AdminService {
   return adminService();
+}
+
+/** The Users area (hosts, guests, profiles, identity checks): the Stayverz API once config/live-areas.ts lists it. */
+export function adminUsersApi(): AdminService["users"] {
+  return adminUsersService();
 }
 
 /** Admin operations API (approvals, resolution centre, referrals and loyalty, providers, reports). Same rules as adminApi. */

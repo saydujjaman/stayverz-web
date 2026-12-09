@@ -17,7 +17,7 @@ import { EditUserButton } from "@/features/admin/components/user-forms";
 import { setPayoutHoldAction } from "@/features/admin/ops-actions";
 import { dayOf, todayInDhaka } from "@/lib/admin/format";
 import type { DetailPageProps } from "@/lib/admin/page";
-import { adminApi, adminOpsApi } from "@/lib/api/admin";
+import { adminApi, adminOpsApi, adminUsersApi, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { isIsoMonth, monthOf, toIsoMonth } from "@/lib/dates/iso-date";
 import { getI18n } from "@/lib/i18n/server";
@@ -65,17 +65,26 @@ const TAB_PERMISSION: Partial<Record<Tab, AdminPermission>> = {
 
 const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
 
+/**
+ * With the Users area on the Stayverz API (web Sprint 2) only these tabs show: their data is live. Listings,
+ * bookings, calendar, money, referrals, wallet, co-hosts and activity come back as their areas move to the API,
+ * so a real member is never shown next to sample bookings.
+ */
+const LIVE_TABS: readonly Tab[] = ["overview", "personal", "kyc"];
+
 async function UserPage({ params, searchParams }: DetailPageProps) {
   const { staff, allowed } = await staffWith("users.view");
   if (!allowed) return <NoAccess />;
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const api = adminApi();
-  const [user, { t, format }] = await Promise.all([api.users.get(id), getI18n()]);
+  const live = isLiveArea("users");
+  const [user, { t, format }] = await Promise.all([adminUsersApi().get(id), getI18n()]);
   if (!user) return <NotFoundPanel />;
   const can = (permission: AdminPermission) => hasPermission(staff.permissions, permission);
   const isHost = user.role === "host";
   const isGuest = user.role === "guest";
-  const available: readonly Tab[] = (isHost ? HOST_TABS : isGuest ? GUEST_TABS : COHOST_TABS).filter((tab) => {
+  // with the API every member (host or guest) can have an identity check, so both get the live tabs
+  const available: readonly Tab[] = (live ? LIVE_TABS : ((isHost ? HOST_TABS : isGuest ? GUEST_TABS : COHOST_TABS) as readonly Tab[])).filter((tab) => {
     const needed = TAB_PERMISSION[tab];
     return !needed || can(needed);
   });
@@ -87,18 +96,18 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
     user.status === "active" || user.status === "invited" ? (
       <>
         <ActionButton action={setUserStatusAction.bind(null, id, "suspended")} label={t("admin.users.suspend")} confirmTitle={t("admin.users.suspendTitle", { name: user.name })} confirmBody={t("admin.users.suspendBody")} reason="required" successMessage={t("admin.users.statusChanged")} />
-        <ActionButton action={setUserStatusAction.bind(null, id, "blocked")} label={t("admin.users.block")} icon={<Ban className="size-4" aria-hidden="true" />} confirmTitle={t("admin.users.blockTitle", { name: user.name })} confirmBody={t("admin.users.blockBody")} reason="required" variant="danger" successMessage={t("admin.users.statusChanged")} />
+        {live ? null : <ActionButton action={setUserStatusAction.bind(null, id, "blocked")} label={t("admin.users.block")} icon={<Ban className="size-4" aria-hidden="true" />} confirmTitle={t("admin.users.blockTitle", { name: user.name })} confirmBody={t("admin.users.blockBody")} reason="required" variant="danger" successMessage={t("admin.users.statusChanged")} />}
       </>
-    ) : (
+    ) : user.status === "blocked" && live ? null : (
       <ActionButton action={setUserStatusAction.bind(null, id, "active")} label={t(user.status === "blocked" ? "admin.users.unblock" : "admin.users.reactivate")} icon={<UserCheck className="size-4" aria-hidden="true" />} confirmTitle={t("admin.users.reactivateTitle", { name: user.name })} variant="primary" successMessage={t("admin.users.statusChanged")} />
     )
   ) : null;
 
-  const verifyActions = !isGuest && can("users.verify") ? (
+  const verifyActions = (!isGuest || live) && can("users.verify") ? (
     <>
-      {user.verification !== "verified" ? (
+      {live && user.verification !== "pending" ? null : user.verification !== "verified" ? (
         <ActionButton action={setVerificationAction.bind(null, id, "verified")} label={t("admin.users.verify")} icon={<ShieldCheck className="size-4" aria-hidden="true" />} confirmTitle={t("admin.users.verifyTitle", { name: user.name })} variant="primary" successMessage={t("admin.users.verificationChanged")} />
-      ) : (
+      ) : live ? null : (
         <ActionButton action={setVerificationAction.bind(null, id, "unverified")} label={t("admin.users.unverify")} confirmTitle={t("admin.users.unverifyTitle", { name: user.name })} reason="required" successMessage={t("admin.users.verificationChanged")} />
       )}
       {user.verification === "pending" ? (
@@ -124,7 +133,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
               <p className="mt-1 flex flex-wrap items-center gap-2 text-small text-ink-secondary">
                 <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-caption font-semibold text-ink">{t(ROLE_LABEL[user.role])}</span>
                 <StatusBadge status={user.status} />
-                {!isGuest ? <StatusBadge status={user.verification} /> : null}
+                {!isGuest || live ? <StatusBadge status={user.verification} /> : null}
                 <span className="inline-flex items-center gap-1"><Mail className="size-3.5" aria-hidden="true" />{user.email}</span>
               </p>
             </div>
@@ -134,7 +143,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
             {can("users.password_reset") && !isGuest ? (
               <ActionButton action={passwordResetAction.bind(null, id)} label={t("admin.users.sendReset")} icon={<KeyRound className="size-4" aria-hidden="true" />} confirmTitle={t("admin.users.sendResetTitle")} confirmBody={t("admin.users.sendResetBody", { email: user.email })} reason="required" successMessage={t("admin.users.resetSent", { email: user.email })} />
             ) : null}
-            {can("reservations.create") && isGuest && user.status === "active" ? <ButtonLink href={`/admin/reservations/new?guest=${id}`} variant="secondary" size="sm">{t("admin.booking.bookForGuest")}</ButtonLink> : null}
+            {can("reservations.create") && isGuest && user.status === "active" && !live ? <ButtonLink href={`/admin/reservations/new?guest=${id}`} variant="secondary" size="sm">{t("admin.booking.bookForGuest")}</ButtonLink> : null}
             {statusActions}
           </div>
         </div>
@@ -151,8 +160,8 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
     switch (tab) {
       case "overview": {
         const [recent, wallet] = await Promise.all([
-          canFn("reservations.view") ? api.reservations.list({ page: 1, pageSize: 5, hostId: id }) : null,
-          isGuest && canFn("referrals.manage") ? adminOpsApi().referrals.wallets({ page: 1, pageSize: 1, role: "guest", q: id }) : null,
+          canFn("reservations.view") && !live ? api.reservations.list({ page: 1, pageSize: 5, hostId: id }) : null,
+          isGuest && canFn("referrals.manage") && !live ? adminOpsApi().referrals.wallets({ page: 1, pageSize: 1, role: "guest", q: id }) : null,
         ]);
         const balance = wallet?.items[0] ? Object.values(wallet.items[0].balances).reduce((sum, value) => sum + value, 0) : null;
         return (
@@ -160,16 +169,20 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
             <div className="grid grid-cols-2 gap-3 desktop:grid-cols-4">
               {isHost ? (
                 <>
-                  <MetricCard label={t("admin.nav.listings")} value={format.number(user.listingsCount)} href={canFn("listings.view") ? `${base}?tab=listings` : undefined} />
-                  <MetricCard label={t("admin.nav.reservations")} value={format.number(user.bookingsCount)} href={canFn("reservations.view") ? `${base}?tab=reservations` : undefined} />
-                  <MetricCard label={t("admin.users.earnings")} value={format.money(user.earnings)} href={canFn("finance.view") ? `${base}?tab=earnings` : undefined} />
-                  <MetricCard label={t("admin.users.tabCoHosts")} value={format.number(user.coHosts.filter((link) => link.hostId === id).length)} href={`${base}?tab=cohosts`} />
+                  <MetricCard label={t("admin.nav.listings")} value={format.number(user.listingsCount)} href={canFn("listings.view") && !live ? `${base}?tab=listings` : undefined} />
+                  <MetricCard label={t("admin.nav.reservations")} value={format.number(user.bookingsCount)} href={canFn("reservations.view") && !live ? `${base}?tab=reservations` : undefined} />
+                  <MetricCard label={t("admin.users.earnings")} value={format.money(user.earnings)} href={canFn("finance.view") && !live ? `${base}?tab=earnings` : undefined} />
+                  {live ? (
+                    <MetricCard label={t("admin.users.lastActive")} value={user.lastActiveAt ? format.date(dayOf(user.lastActiveAt), "dayMonth") : "—"} />
+                  ) : (
+                    <MetricCard label={t("admin.users.tabCoHosts")} value={format.number(user.coHosts.filter((link) => link.hostId === id).length)} href={`${base}?tab=cohosts`} />
+                  )}
                 </>
               ) : isGuest ? (
                 <>
-                  <MetricCard label={t("admin.users.totalBookings")} value={format.number(user.bookingsCount)} href={canFn("reservations.view") ? `${base}?tab=bookings` : undefined} />
-                  <MetricCard label={t("admin.users.totalSpent")} value={format.money(user.spent ?? 0)} href={canFn("finance.view") ? `${base}?tab=payments` : undefined} />
-                  <MetricCard label={t("admin.users.walletBalance")} value={balance === null ? "—" : format.money(balance)} href={canFn("referrals.manage") ? `${base}?tab=wallet` : undefined} />
+                  <MetricCard label={t("admin.users.totalBookings")} value={format.number(user.bookingsCount)} href={canFn("reservations.view") && !live ? `${base}?tab=bookings` : undefined} />
+                  <MetricCard label={t("admin.users.totalSpent")} value={format.money(user.spent ?? 0)} href={canFn("finance.view") && !live ? `${base}?tab=payments` : undefined} />
+                  <MetricCard label={t("admin.users.walletBalance")} value={balance === null ? "—" : format.money(balance)} href={canFn("referrals.manage") && !live ? `${base}?tab=wallet` : undefined} />
                   <MetricCard label={t("admin.users.lastActive")} value={user.lastActiveAt ? format.date(dayOf(user.lastActiveAt), "dayMonth") : "—"} />
                 </>
               ) : (

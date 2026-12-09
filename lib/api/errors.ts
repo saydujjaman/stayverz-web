@@ -73,8 +73,20 @@ export function codeForStatus(status: number): ApiErrorCode {
   return "server";
 }
 
+/**
+ * Messages for refusals the web app makes itself (an ApiError with an apiCode and no text), e.g. when an action
+ * is not on the Stayverz API yet. API errors bring their own text in the reader's language.
+ */
+const LOCAL_CODES: Record<string, MessageKey> = {
+  NO_PENDING_CHECK: "admin.users.noPendingCheck",
+  UNVERIFY_NOT_AVAILABLE: "admin.users.unverifyLater",
+  COHOSTS_NOT_AVAILABLE: "admin.users.coHostsLater",
+  NO_DOCUMENTS: "admin.users.noDocuments",
+};
+
 /** A message that is safe to show to the user for any thrown value, in the user's language. */
 export function userMessageFor(error: unknown, t: Translate): string {
+  if (isApiError(error) && !error.message && LOCAL_CODES[error.apiCode]) return t(LOCAL_CODES[error.apiCode]!);
   if (isApiError(error)) return error.message || t(codeMessageKey(error.code));
   return t("errors.server");
 }
