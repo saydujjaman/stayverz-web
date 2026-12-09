@@ -1,0 +1,50 @@
+{
+  "name": "styverz_v2",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack -p 7272",
+    "dev:webpack": "next dev --webpack -p 7272",
+    "build": "next build --webpack",
+    "start": "next start -p 7272",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "i18n:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-translations.mjs",
+    "docs:admin-api": "node scripts/admin-api-docs/generate.mjs",
+    "docs:cms-api": "node scripts/cms-api-docs/generate.mjs",
+    "docs:promo-api": "node scripts/promo-api-docs/generate.mjs",
+    "docs:branding-api": "node scripts/branding-api-docs/generate.mjs"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-blockquote": "^3.35.2",
+    "@tiptap/extension-file-handler": "^3.35.2",
+    "@tiptap/extension-highlight": "^3.35.2",
+    "@tiptap/extension-list": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
+    "@tiptap/extension-text-align": "^3.35.2",
+    "@tiptap/extension-text-style": "^3.35.2",
+    "@tiptap/extension-youtube": "^3.35.2",
+    "@tiptap/extensions": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "@tiptap/suggestion": "^3.35.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.87.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

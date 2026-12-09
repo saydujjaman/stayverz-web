@@ -1,0 +1,1109 @@
+{
+  "info": {
+    "name": "Stayverz CMS API (Package 2)",
+    "description": "New CMS endpoints only. Use together with the Package 1 collection (docs/backend/admin/ADMIN_POSTMAN_COLLECTION.json) for sign-in and tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "pageId",
+      "value": "page_about"
+    },
+    {
+      "key": "postId",
+      "value": "post_coxs_guide"
+    },
+    {
+      "key": "revisionId",
+      "value": "rev_0192"
+    },
+    {
+      "key": "mediaId",
+      "value": "med_7f3a"
+    },
+    {
+      "key": "slug",
+      "value": "about-us"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Website pages",
+      "item": [
+        {
+          "name": "GET /admin/cms/pages",
+          "request": {
+            "method": "GET",
+            "description": "Website pages, newest change first. No documents in list rows.\n\nPermission: pages.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "published",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "updatedAt",
+                  "disabled": true
+                },
+                {
+                  "key": "dir",
+                  "value": "desc",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "en",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"page_about\",\n        \"kind\": \"about\",\n        \"slug\": \"about-us\",\n        \"protected\": false,\n        \"status\": \"published\",\n        \"title\": \"About Stayverz\",\n        \"draftLocales\": [\n          \"en\",\n          \"bn\"\n        ],\n        \"publishedLocales\": [\n          \"en\",\n          \"bn\"\n        ],\n        \"unpublishedChanges\": [],\n        \"updatedAt\": \"2026-12-07T10:15:00.000Z\",\n        \"updatedBy\": {\n          \"id\": \"adm_01\",\n          \"name\": \"Nusrat Jahan\",\n          \"role\": \"admin\"\n        },\n        \"publishedAt\": \"2026-12-01T09:00:00.000Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"pageSize\": 20\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/cms/pages/{id}",
+          "request": {
+            "method": "GET",
+            "description": "One page: the draft (working copy) and the published copy per language. Also used for the staff-only preview.\n\nPermission: pages.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_about\",\n    \"kind\": \"about\",\n    \"slug\": \"about-us\",\n    \"protected\": false,\n    \"status\": \"published\",\n    \"draft\": {\n      \"slug\": \"about-us\",\n      \"translations\": {\n        \"en\": {\n          \"title\": \"About Stayverz\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        },\n        \"bn\": {\n          \"title\": \"স্টেভার্জ সম্পর্কে\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        }\n      }\n    },\n    \"published\": {\n      \"en\": {\n        \"title\": \"About Stayverz\",\n        \"summary\": \"Short description under the title.\",\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"doc\": {\n            \"type\": \"doc\",\n            \"content\": [\n              {\n                \"type\": \"heading\",\n                \"attrs\": {\n                  \"level\": 2,\n                  \"textAlign\": null\n                },\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Who we are\"\n                  }\n                ]\n              },\n              {\n                \"type\": \"paragraph\",\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                  }\n                ]\n              }\n            ]\n          }\n        },\n        \"seo\": {\n          \"metaTitle\": \"\",\n          \"metaDescription\": \"\",\n          \"ogImage\": \"\",\n          \"robotsIndex\": true\n        }\n      },\n      \"bn\": {\n        \"title\": \"স্টেভার্জ সম্পর্কে\",\n        \"summary\": \"Short description under the title.\",\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"doc\": {\n            \"type\": \"doc\",\n            \"content\": [\n              {\n                \"type\": \"heading\",\n                \"attrs\": {\n                  \"level\": 2,\n                  \"textAlign\": null\n                },\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Who we are\"\n                  }\n                ]\n              },\n              {\n                \"type\": \"paragraph\",\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                  }\n                ]\n              }\n            ]\n          }\n        },\n        \"seo\": {\n          \"metaTitle\": \"\",\n          \"metaDescription\": \"\",\n          \"ogImage\": \"\",\n          \"robotsIndex\": true\n        }\n      }\n    },\n    \"publishedSlug\": \"about-us\",\n    \"unpublishedChanges\": [],\n    \"version\": 7,\n    \"createdAt\": \"2026-11-10T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:15:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/cms/pages",
+          "request": {
+            "method": "POST",
+            "description": "Create a custom page. Always a draft; nothing is public until published.\n\nPermission: pages.create",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"how-hosting-works\",\n  \"translations\": {\n    \"en\": {\n      \"title\": \"About Stayverz\",\n      \"summary\": \"Short description under the title.\",\n      \"document\": {\n        \"schemaVersion\": 1,\n        \"doc\": {\n          \"type\": \"doc\",\n          \"content\": [\n            {\n              \"type\": \"heading\",\n              \"attrs\": {\n                \"level\": 2,\n                \"textAlign\": null\n              },\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Who we are\"\n                }\n              ]\n            },\n            {\n              \"type\": \"paragraph\",\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"seo\": {\n        \"metaTitle\": \"\",\n        \"metaDescription\": \"\",\n        \"ogImage\": \"\",\n        \"robotsIndex\": true\n      }\n    },\n    \"bn\": {\n      \"title\": \"স্টেভার্জ সম্পর্কে\",\n      \"summary\": \"Short description under the title.\",\n      \"document\": {\n        \"schemaVersion\": 1,\n        \"doc\": {\n          \"type\": \"doc\",\n          \"content\": [\n            {\n              \"type\": \"heading\",\n              \"attrs\": {\n                \"level\": 2,\n                \"textAlign\": null\n              },\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Who we are\"\n                }\n              ]\n            },\n            {\n              \"type\": \"paragraph\",\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"seo\": {\n        \"metaTitle\": \"\",\n        \"metaDescription\": \"\",\n        \"ogImage\": \"\",\n        \"robotsIndex\": true\n      }\n    }\n  },\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_01JF\",\n    \"kind\": \"custom\",\n    \"slug\": \"how-hosting-works\",\n    \"protected\": false,\n    \"status\": \"draft\",\n    \"draft\": {\n      \"slug\": \"about-us\",\n      \"translations\": {\n        \"en\": {\n          \"title\": \"About Stayverz\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        },\n        \"bn\": {\n          \"title\": \"স্টেভার্জ সম্পর্কে\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        }\n      }\n    },\n    \"published\": {},\n    \"publishedSlug\": null,\n    \"unpublishedChanges\": [],\n    \"version\": 1,\n    \"createdAt\": \"2026-11-10T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:15:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/cms/pages/{id}/draft",
+          "request": {
+            "method": "PUT",
+            "description": "Save the working copy (manual save or autosave). Never changes the public page.\n\nPermission: pages.edit",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}/draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}",
+                "draft"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"about-us\",\n  \"translations\": {\n    \"en\": {\n      \"title\": \"About Stayverz\",\n      \"summary\": \"Short description under the title.\",\n      \"document\": {\n        \"schemaVersion\": 1,\n        \"doc\": {\n          \"type\": \"doc\",\n          \"content\": [\n            {\n              \"type\": \"heading\",\n              \"attrs\": {\n                \"level\": 2,\n                \"textAlign\": null\n              },\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Who we are\"\n                }\n              ]\n            },\n            {\n              \"type\": \"paragraph\",\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"seo\": {\n        \"metaTitle\": \"\",\n        \"metaDescription\": \"\",\n        \"ogImage\": \"\",\n        \"robotsIndex\": true\n      }\n    },\n    \"bn\": {\n      \"title\": \"স্টেভার্জ সম্পর্কে\",\n      \"summary\": \"Short description under the title.\",\n      \"document\": {\n        \"schemaVersion\": 1,\n        \"doc\": {\n          \"type\": \"doc\",\n          \"content\": [\n            {\n              \"type\": \"heading\",\n              \"attrs\": {\n                \"level\": 2,\n                \"textAlign\": null\n              },\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Who we are\"\n                }\n              ]\n            },\n            {\n              \"type\": \"paragraph\",\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"seo\": {\n        \"metaTitle\": \"\",\n        \"metaDescription\": \"\",\n        \"ogImage\": \"\",\n        \"robotsIndex\": true\n      }\n    }\n  },\n  \"baseVersion\": 7,\n  \"autosave\": true,\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_about\",\n    \"version\": 8,\n    \"updatedAt\": \"2026-12-07T10:16:02.000Z\"\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/cms/pages/{id}/publish",
+          "request": {
+            "method": "POST",
+            "description": "Copy the draft of the chosen languages to the public copy.\n\nPermission: pages.publish",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locales\": [\n    \"en\",\n    \"bn\"\n  ],\n  \"reason\": \"Updated cancellation window to 48 hours\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_about\",\n    \"kind\": \"about\",\n    \"slug\": \"about-us\",\n    \"protected\": false,\n    \"status\": \"published\",\n    \"draft\": {\n      \"slug\": \"about-us\",\n      \"translations\": {\n        \"en\": {\n          \"title\": \"About Stayverz\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        },\n        \"bn\": {\n          \"title\": \"স্টেভার্জ সম্পর্কে\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        }\n      }\n    },\n    \"published\": {\n      \"en\": {\n        \"title\": \"About Stayverz\",\n        \"summary\": \"Short description under the title.\",\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"doc\": {\n            \"type\": \"doc\",\n            \"content\": [\n              {\n                \"type\": \"heading\",\n                \"attrs\": {\n                  \"level\": 2,\n                  \"textAlign\": null\n                },\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Who we are\"\n                  }\n                ]\n              },\n              {\n                \"type\": \"paragraph\",\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                  }\n                ]\n              }\n            ]\n          }\n        },\n        \"seo\": {\n          \"metaTitle\": \"\",\n          \"metaDescription\": \"\",\n          \"ogImage\": \"\",\n          \"robotsIndex\": true\n        }\n      },\n      \"bn\": {\n        \"title\": \"স্টেভার্জ সম্পর্কে\",\n        \"summary\": \"Short description under the title.\",\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"doc\": {\n            \"type\": \"doc\",\n            \"content\": [\n              {\n                \"type\": \"heading\",\n                \"attrs\": {\n                  \"level\": 2,\n                  \"textAlign\": null\n                },\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Who we are\"\n                  }\n                ]\n              },\n              {\n                \"type\": \"paragraph\",\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                  }\n                ]\n              }\n            ]\n          }\n        },\n        \"seo\": {\n          \"metaTitle\": \"\",\n          \"metaDescription\": \"\",\n          \"ogImage\": \"\",\n          \"robotsIndex\": true\n        }\n      }\n    },\n    \"publishedSlug\": \"about-us\",\n    \"unpublishedChanges\": [],\n    \"version\": 7,\n    \"createdAt\": \"2026-11-10T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:15:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/cms/pages/{id}/unpublish",
+          "request": {
+            "method": "POST",
+            "description": "Take languages offline (all when `locales` is empty). The draft is kept.\n\nPermission: pages.unpublish",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}/unpublish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}",
+                "unpublish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locales\": [\n    \"bn\"\n  ],\n  \"reason\": \"Bangla text under legal review\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_about\",\n    \"kind\": \"about\",\n    \"slug\": \"about-us\",\n    \"protected\": false,\n    \"status\": \"published\",\n    \"draft\": {\n      \"slug\": \"about-us\",\n      \"translations\": {\n        \"en\": {\n          \"title\": \"About Stayverz\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        },\n        \"bn\": {\n          \"title\": \"স্টেভার্জ সম্পর্কে\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        }\n      }\n    },\n    \"published\": {\n      \"en\": {\n        \"title\": \"About Stayverz\",\n        \"summary\": \"Short description under the title.\",\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"doc\": {\n            \"type\": \"doc\",\n            \"content\": [\n              {\n                \"type\": \"heading\",\n                \"attrs\": {\n                  \"level\": 2,\n                  \"textAlign\": null\n                },\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Who we are\"\n                  }\n                ]\n              },\n              {\n                \"type\": \"paragraph\",\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                  }\n                ]\n              }\n            ]\n          }\n        },\n        \"seo\": {\n          \"metaTitle\": \"\",\n          \"metaDescription\": \"\",\n          \"ogImage\": \"\",\n          \"robotsIndex\": true\n        }\n      }\n    },\n    \"publishedSlug\": \"about-us\",\n    \"unpublishedChanges\": [],\n    \"version\": 7,\n    \"createdAt\": \"2026-11-10T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:15:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/cms/pages/{id}/archive",
+          "request": {
+            "method": "POST",
+            "description": "Soft-delete a custom page (goes offline, leaves the list).\n\nPermission: pages.delete",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}/archive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}",
+                "archive"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Campaign page no longer needed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_about\",\n    \"kind\": \"custom\",\n    \"slug\": \"about-us\",\n    \"protected\": false,\n    \"status\": \"archived\",\n    \"draft\": {\n      \"slug\": \"about-us\",\n      \"translations\": {\n        \"en\": {\n          \"title\": \"About Stayverz\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        },\n        \"bn\": {\n          \"title\": \"স্টেভার্জ সম্পর্কে\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        }\n      }\n    },\n    \"published\": {},\n    \"publishedSlug\": \"about-us\",\n    \"unpublishedChanges\": [],\n    \"version\": 7,\n    \"createdAt\": \"2026-11-10T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:15:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/cms/pages/{id}/unarchive",
+          "request": {
+            "method": "POST",
+            "description": "Bring an archived page back as an unpublished draft.\n\nPermission: pages.delete",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}/unarchive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}",
+                "unarchive"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_about\",\n    \"kind\": \"custom\",\n    \"slug\": \"about-us\",\n    \"protected\": false,\n    \"status\": \"unpublished\",\n    \"draft\": {\n      \"slug\": \"about-us\",\n      \"translations\": {\n        \"en\": {\n          \"title\": \"About Stayverz\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        },\n        \"bn\": {\n          \"title\": \"স্টেভার্জ সম্পর্কে\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        }\n      }\n    },\n    \"published\": {},\n    \"publishedSlug\": \"about-us\",\n    \"unpublishedChanges\": [],\n    \"version\": 7,\n    \"createdAt\": \"2026-11-10T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:15:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/cms/pages/slug-availability",
+          "request": {
+            "method": "GET",
+            "description": "Whether a slug is free (live check while typing).\n\nPermission: pages.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/slug-availability?slug=about-us",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "slug-availability"
+              ],
+              "query": [
+                {
+                  "key": "slug",
+                  "value": "about-us",
+                  "disabled": false
+                },
+                {
+                  "key": "excludeId",
+                  "value": "page_about",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"available\": true\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/cms/pages/{id}/revisions",
+          "request": {
+            "method": "GET",
+            "description": "Revision history, newest first (no snapshots).\n\nPermission: pages.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}/revisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}",
+                "revisions"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"rev_0192\",\n      \"entity\": \"page\",\n      \"entityId\": \"page_about\",\n      \"number\": 12,\n      \"kind\": \"published\",\n      \"locale\": \"en\",\n      \"editor\": {\n        \"id\": \"adm_01\",\n        \"name\": \"Nusrat Jahan\",\n        \"role\": \"admin\"\n      },\n      \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n      \"changes\": [\n        \"en.title\",\n        \"en.document\"\n      ],\n      \"note\": \"Updated company address\"\n    }\n  ],\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/cms/pages/{id}/revisions/{revisionId}",
+          "request": {
+            "method": "GET",
+            "description": "One revision with its full snapshot (preview before restore).\n\nPermission: pages.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}/revisions/{{revisionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}",
+                "revisions",
+                "{{revisionId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"rev_0192\",\n    \"entity\": \"page\",\n    \"entityId\": \"page_about\",\n    \"number\": 12,\n    \"kind\": \"published\",\n    \"locale\": \"en\",\n    \"editor\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n    \"changes\": [\n      \"en.title\",\n      \"en.document\"\n    ],\n    \"note\": \"Updated company address\",\n    \"snapshot\": {\n      \"slug\": \"about-us\",\n      \"translations\": {\n        \"en\": {\n          \"title\": \"About Stayverz\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        },\n        \"bn\": {\n          \"title\": \"স্টেভার্জ সম্পর্কে\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        }\n      }\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/cms/pages/{id}/revisions/{revisionId}/restore",
+          "request": {
+            "method": "POST",
+            "description": "Copy a revision into the draft. Never publishes.\n\nPermission: pages.restore",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/pages/{{pageId}}/revisions/{{revisionId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "pages",
+                "{{pageId}}",
+                "revisions",
+                "{{revisionId}}",
+                "restore"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Roll back accidental edit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_about\",\n    \"kind\": \"about\",\n    \"slug\": \"about-us\",\n    \"protected\": false,\n    \"status\": \"published\",\n    \"draft\": {\n      \"slug\": \"about-us\",\n      \"translations\": {\n        \"en\": {\n          \"title\": \"About Stayverz\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        },\n        \"bn\": {\n          \"title\": \"স্টেভার্জ সম্পর্কে\",\n          \"summary\": \"Short description under the title.\",\n          \"document\": {\n            \"schemaVersion\": 1,\n            \"doc\": {\n              \"type\": \"doc\",\n              \"content\": [\n                {\n                  \"type\": \"heading\",\n                  \"attrs\": {\n                    \"level\": 2,\n                    \"textAlign\": null\n                  },\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Who we are\"\n                    }\n                  ]\n                },\n                {\n                  \"type\": \"paragraph\",\n                  \"content\": [\n                    {\n                      \"type\": \"text\",\n                      \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                    }\n                  ]\n                }\n              ]\n            }\n          },\n          \"seo\": {\n            \"metaTitle\": \"\",\n            \"metaDescription\": \"\",\n            \"ogImage\": \"\",\n            \"robotsIndex\": true\n          }\n        }\n      }\n    },\n    \"published\": {\n      \"en\": {\n        \"title\": \"About Stayverz\",\n        \"summary\": \"Short description under the title.\",\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"doc\": {\n            \"type\": \"doc\",\n            \"content\": [\n              {\n                \"type\": \"heading\",\n                \"attrs\": {\n                  \"level\": 2,\n                  \"textAlign\": null\n                },\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Who we are\"\n                  }\n                ]\n              },\n              {\n                \"type\": \"paragraph\",\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                  }\n                ]\n              }\n            ]\n          }\n        },\n        \"seo\": {\n          \"metaTitle\": \"\",\n          \"metaDescription\": \"\",\n          \"ogImage\": \"\",\n          \"robotsIndex\": true\n        }\n      },\n      \"bn\": {\n        \"title\": \"স্টেভার্জ সম্পর্কে\",\n        \"summary\": \"Short description under the title.\",\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"doc\": {\n            \"type\": \"doc\",\n            \"content\": [\n              {\n                \"type\": \"heading\",\n                \"attrs\": {\n                  \"level\": 2,\n                  \"textAlign\": null\n                },\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Who we are\"\n                  }\n                ]\n              },\n              {\n                \"type\": \"paragraph\",\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                  }\n                ]\n              }\n            ]\n          }\n        },\n        \"seo\": {\n          \"metaTitle\": \"\",\n          \"metaDescription\": \"\",\n          \"ogImage\": \"\",\n          \"robotsIndex\": true\n        }\n      }\n    },\n    \"publishedSlug\": \"about-us\",\n    \"unpublishedChanges\": [\n      \"en\"\n    ],\n    \"version\": 8,\n    \"createdAt\": \"2026-11-10T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-07T10:15:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blog article revisions and lifecycle",
+      "item": [
+        {
+          "name": "GET /admin/blog/posts/{id}/revisions",
+          "request": {
+            "method": "GET",
+            "description": "Article revision history, newest first.\n\nPermission: blog.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/blog/posts/{{postId}}/revisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blog",
+                "posts",
+                "{{postId}}",
+                "revisions"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"rev_0311\",\n      \"entity\": \"article\",\n      \"entityId\": \"post_coxs_guide\",\n      \"number\": 12,\n      \"kind\": \"published\",\n      \"locale\": \"en\",\n      \"editor\": {\n        \"id\": \"adm_01\",\n        \"name\": \"Nusrat Jahan\",\n        \"role\": \"admin\"\n      },\n      \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n      \"changes\": [\n        \"title\",\n        \"document\"\n      ],\n      \"note\": \"Updated company address\"\n    }\n  ],\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/blog/posts/{id}/revisions/{revisionId}",
+          "request": {
+            "method": "GET",
+            "description": "One article revision with its snapshot (a BlogPostInput).\n\nPermission: blog.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/blog/posts/{{postId}}/revisions/{{revisionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blog",
+                "posts",
+                "{{postId}}",
+                "revisions",
+                "{{revisionId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"rev_0311\",\n    \"entity\": \"article\",\n    \"entityId\": \"post_coxs_guide\",\n    \"number\": 12,\n    \"kind\": \"published\",\n    \"locale\": \"en\",\n    \"editor\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"createdAt\": \"2026-12-01T09:00:00.000Z\",\n    \"changes\": [\n      \"en.title\",\n      \"en.document\"\n    ],\n    \"note\": \"Updated company address\",\n    \"snapshot\": {\n      \"locale\": \"en\",\n      \"translationKey\": \"coxs-guide\",\n      \"title\": \"Where to stay in Cox's Bazar\",\n      \"slug\": \"where-to-stay-coxs-bazar\",\n      \"excerpt\": \"Areas compared.\",\n      \"content\": \"\",\n      \"document\": {\n        \"schemaVersion\": 1,\n        \"doc\": {\n          \"type\": \"doc\",\n          \"content\": [\n            {\n              \"type\": \"heading\",\n              \"attrs\": {\n                \"level\": 2,\n                \"textAlign\": null\n              },\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Who we are\"\n                }\n              ]\n            },\n            {\n              \"type\": \"paragraph\",\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"featured\": true,\n      \"featuredImage\": {\n        \"url\": \"https://cdn.styverze.com/media/med_7f3a/coxs-bazar-beach.webp?v=1\",\n        \"alt\": \"Sunset over Cox's Bazar beach\",\n        \"mediaId\": \"med_7f3a\"\n      },\n      \"categoryId\": \"cat_guides\",\n      \"tags\": [\n        \"beach\"\n      ],\n      \"authorId\": \"auth_1\",\n      \"relatedIds\": [],\n      \"seo\": {\n        \"metaTitle\": \"\",\n        \"metaDescription\": \"\",\n        \"focusKeyword\": \"cox's bazar\",\n        \"keywords\": [],\n        \"canonicalUrl\": \"\",\n        \"ogTitle\": \"\",\n        \"ogDescription\": \"\",\n        \"ogImage\": \"\",\n        \"robotsIndex\": true,\n        \"robotsFollow\": true,\n        \"schemaType\": \"BlogPosting\",\n        \"breadcrumbs\": true\n      }\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/blog/posts/{id}/revisions/{revisionId}/restore",
+          "request": {
+            "method": "POST",
+            "description": "Copy a revision into the article's working copy. Never publishes.\n\nPermission: blog.restore",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/blog/posts/{{postId}}/revisions/{{revisionId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blog",
+                "posts",
+                "{{postId}}",
+                "revisions",
+                "{{revisionId}}",
+                "restore"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"post_coxs_guide\",\n    \"version\": 15,\n    \"updatedAt\": \"2026-12-07T10:20:00.000Z\"\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Content media",
+      "item": [
+        {
+          "name": "GET /admin/cms/media",
+          "request": {
+            "method": "GET",
+            "description": "The media library, newest first.\n\nPermission: media.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/media?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "updatedAt",
+                  "disabled": true
+                },
+                {
+                  "key": "dir",
+                  "value": "desc",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"med_7f3a\",\n        \"kind\": \"image\",\n        \"url\": \"https://cdn.styverze.com/media/med_7f3a/coxs-bazar-beach.webp?v=1\",\n        \"variants\": {\n          \"thumb\": \"https://cdn.styverze.com/media/med_7f3a/thumb.webp?v=1\",\n          \"medium\": \"https://cdn.styverze.com/media/med_7f3a/medium.webp?v=1\",\n          \"large\": \"https://cdn.styverze.com/media/med_7f3a/large.webp?v=1\"\n        },\n        \"filename\": \"coxs-bazar-beach.webp\",\n        \"mimeType\": \"image/webp\",\n        \"sizeBytes\": 482113,\n        \"width\": 2400,\n        \"height\": 1350,\n        \"alt\": \"Sunset over Cox's Bazar beach\",\n        \"caption\": \"Laboni Point at sunset\",\n        \"usageCount\": 2,\n        \"createdAt\": \"2026-12-05T11:00:00.000Z\",\n        \"createdBy\": {\n          \"id\": \"adm_01\",\n          \"name\": \"Nusrat Jahan\",\n          \"role\": \"admin\"\n        },\n        \"updatedAt\": \"2026-12-05T11:00:00.000Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"pageSize\": 20\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/cms/media",
+          "request": {
+            "method": "POST",
+            "description": "Upload one image (multipart/form-data). The backend validates, measures, strips metadata, builds variants and stores it.\n\nPermission: media.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/media",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "media"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "alt",
+                  "value": "Sunset over Cox's Bazar beach",
+                  "type": "text"
+                },
+                {
+                  "key": "caption",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "clientWidth",
+                  "value": "2400",
+                  "type": "text"
+                },
+                {
+                  "key": "clientHeight",
+                  "value": "1350",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"med_7f3a\",\n    \"kind\": \"image\",\n    \"url\": \"https://cdn.styverze.com/media/med_7f3a/coxs-bazar-beach.webp?v=1\",\n    \"variants\": {\n      \"thumb\": \"https://cdn.styverze.com/media/med_7f3a/thumb.webp?v=1\",\n      \"medium\": \"https://cdn.styverze.com/media/med_7f3a/medium.webp?v=1\",\n      \"large\": \"https://cdn.styverze.com/media/med_7f3a/large.webp?v=1\"\n    },\n    \"filename\": \"coxs-bazar-beach.webp\",\n    \"mimeType\": \"image/webp\",\n    \"sizeBytes\": 482113,\n    \"width\": 2400,\n    \"height\": 1350,\n    \"alt\": \"Sunset over Cox's Bazar beach\",\n    \"caption\": \"Laboni Point at sunset\",\n    \"usageCount\": 2,\n    \"createdAt\": \"2026-12-05T11:00:00.000Z\",\n    \"createdBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"updatedAt\": \"2026-12-05T11:00:00.000Z\"\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/cms/media/{id}",
+          "request": {
+            "method": "GET",
+            "description": "One media item with usage count.\n\nPermission: media.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/media/{{mediaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "media",
+                "{{mediaId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"med_7f3a\",\n    \"kind\": \"image\",\n    \"url\": \"https://cdn.styverze.com/media/med_7f3a/coxs-bazar-beach.webp?v=1\",\n    \"variants\": {\n      \"thumb\": \"https://cdn.styverze.com/media/med_7f3a/thumb.webp?v=1\",\n      \"medium\": \"https://cdn.styverze.com/media/med_7f3a/medium.webp?v=1\",\n      \"large\": \"https://cdn.styverze.com/media/med_7f3a/large.webp?v=1\"\n    },\n    \"filename\": \"coxs-bazar-beach.webp\",\n    \"mimeType\": \"image/webp\",\n    \"sizeBytes\": 482113,\n    \"width\": 2400,\n    \"height\": 1350,\n    \"alt\": \"Sunset over Cox's Bazar beach\",\n    \"caption\": \"Laboni Point at sunset\",\n    \"usageCount\": 2,\n    \"createdAt\": \"2026-12-05T11:00:00.000Z\",\n    \"createdBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"updatedAt\": \"2026-12-05T11:00:00.000Z\"\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PATCH /admin/cms/media/{id}",
+          "request": {
+            "method": "PATCH",
+            "description": "Edit alt text and caption.\n\nPermission: media.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/media/{{mediaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "media",
+                "{{mediaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alt\": \"Sunset over Laboni Point beach\",\n  \"caption\": \"Cox's Bazar\",\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"med_7f3a\",\n    \"kind\": \"image\",\n    \"url\": \"https://cdn.styverze.com/media/med_7f3a/coxs-bazar-beach.webp?v=1\",\n    \"variants\": {\n      \"thumb\": \"https://cdn.styverze.com/media/med_7f3a/thumb.webp?v=1\",\n      \"medium\": \"https://cdn.styverze.com/media/med_7f3a/medium.webp?v=1\",\n      \"large\": \"https://cdn.styverze.com/media/med_7f3a/large.webp?v=1\"\n    },\n    \"filename\": \"coxs-bazar-beach.webp\",\n    \"mimeType\": \"image/webp\",\n    \"sizeBytes\": 482113,\n    \"width\": 2400,\n    \"height\": 1350,\n    \"alt\": \"Sunset over Laboni Point beach\",\n    \"caption\": \"Laboni Point at sunset\",\n    \"usageCount\": 2,\n    \"createdAt\": \"2026-12-05T11:00:00.000Z\",\n    \"createdBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"updatedAt\": \"2026-12-05T11:00:00.000Z\"\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/cms/media/{id}/file",
+          "request": {
+            "method": "PUT",
+            "description": "Replace the file, keep the id: every article and page using it shows the new image.\n\nPermission: media.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/media/{{mediaId}}/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "media",
+                "{{mediaId}}",
+                "file"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "alt",
+                  "value": "Sunset over Cox's Bazar beach",
+                  "type": "text"
+                },
+                {
+                  "key": "caption",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "clientWidth",
+                  "value": "2400",
+                  "type": "text"
+                },
+                {
+                  "key": "clientHeight",
+                  "value": "1350",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"med_7f3a\",\n    \"kind\": \"image\",\n    \"url\": \"https://cdn.styverze.com/media/med_7f3a/coxs-bazar-beach.webp?v=2\",\n    \"variants\": {\n      \"thumb\": \"https://cdn.styverze.com/media/med_7f3a/thumb.webp?v=1\",\n      \"medium\": \"https://cdn.styverze.com/media/med_7f3a/medium.webp?v=1\",\n      \"large\": \"https://cdn.styverze.com/media/med_7f3a/large.webp?v=1\"\n    },\n    \"filename\": \"coxs-bazar-beach.webp\",\n    \"mimeType\": \"image/webp\",\n    \"sizeBytes\": 482113,\n    \"width\": 2400,\n    \"height\": 1350,\n    \"alt\": \"Sunset over Cox's Bazar beach\",\n    \"caption\": \"Laboni Point at sunset\",\n    \"usageCount\": 2,\n    \"createdAt\": \"2026-12-05T11:00:00.000Z\",\n    \"createdBy\": {\n      \"id\": \"adm_01\",\n      \"name\": \"Nusrat Jahan\",\n      \"role\": \"admin\"\n    },\n    \"updatedAt\": \"2026-12-05T11:00:00.000Z\"\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE /admin/cms/media/{id}",
+          "request": {
+            "method": "DELETE",
+            "description": "Delete a media item and its files.\n\nPermission: media.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/cms/media/{{mediaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "cms",
+                "media",
+                "{{mediaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Duplicate upload\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {},\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Public content delivery",
+      "item": [
+        {
+          "name": "GET /public/pages",
+          "request": {
+            "method": "GET",
+            "description": "Every published page in one language (sitemap, footer links).\n\nPermission: public",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/public/pages?locale=en",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "pages"
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "en",
+                  "disabled": false
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"page_about\",\n      \"kind\": \"about\",\n      \"slug\": \"about-us\",\n      \"locale\": \"en\",\n      \"translation\": {\n        \"title\": \"About Stayverz\",\n        \"summary\": \"Short description under the title.\",\n        \"document\": {\n          \"schemaVersion\": 1,\n          \"doc\": {\n            \"type\": \"doc\",\n            \"content\": [\n              {\n                \"type\": \"heading\",\n                \"attrs\": {\n                  \"level\": 2,\n                  \"textAlign\": null\n                },\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Who we are\"\n                  }\n                ]\n              },\n              {\n                \"type\": \"paragraph\",\n                \"content\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                  }\n                ]\n              }\n            ]\n          }\n        },\n        \"seo\": {\n          \"metaTitle\": \"\",\n          \"metaDescription\": \"\",\n          \"ogImage\": \"\",\n          \"robotsIndex\": true\n        }\n      },\n      \"locales\": [\n        \"en\",\n        \"bn\"\n      ],\n      \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n      \"updatedAt\": \"2026-12-01T09:00:00.000Z\"\n    }\n  ],\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /public/pages/{slug}",
+          "request": {
+            "method": "GET",
+            "description": "One published page in one language, by its published slug.\n\nPermission: public",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/public/pages/{{slug}}?locale=en",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "pages",
+                "{{slug}}"
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "en",
+                  "disabled": false
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"page_about\",\n    \"kind\": \"about\",\n    \"slug\": \"about-us\",\n    \"locale\": \"bn\",\n    \"translation\": {\n      \"title\": \"স্টেভার্জ সম্পর্কে\",\n      \"summary\": \"Short description under the title.\",\n      \"document\": {\n        \"schemaVersion\": 1,\n        \"doc\": {\n          \"type\": \"doc\",\n          \"content\": [\n            {\n              \"type\": \"heading\",\n              \"attrs\": {\n                \"level\": 2,\n                \"textAlign\": null\n              },\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Who we are\"\n                }\n              ]\n            },\n            {\n              \"type\": \"paragraph\",\n              \"content\": [\n                {\n                  \"type\": \"text\",\n                  \"text\": \"Stayverz connects guests with verified hosts across Bangladesh.\"\n                }\n              ]\n            }\n          ]\n        }\n      },\n      \"seo\": {\n        \"metaTitle\": \"\",\n        \"metaDescription\": \"\",\n        \"ogImage\": \"\",\n        \"robotsIndex\": true\n      }\n    },\n    \"locales\": [\n      \"en\",\n      \"bn\"\n    ],\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"updatedAt\": \"2026-12-01T09:00:00.000Z\"\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,793 @@
+{
+  "info": {
+    "name": "Stayverz Promo Banner API (Package 3)",
+    "description": "Promo banner endpoints only. Use together with the Package 1 collection (docs/backend/admin/ADMIN_POSTMAN_COLLECTION.json) for sign-in and tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "bannerId",
+      "value": "pb_winter"
+    },
+    {
+      "key": "placementId",
+      "value": "plc_destination"
+    },
+    {
+      "key": "placementKey",
+      "value": "destination_pages"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Promo banners",
+      "item": [
+        {
+          "name": "GET /admin/promos/banners",
+          "request": {
+            "method": "GET",
+            "description": "Banners with derived status, newest change first.\n\nPermission: promos.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners?",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "published",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "en",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "homepage_hero",
+                  "disabled": true
+                },
+                {
+                  "key": "campaign",
+                  "value": "winter-2026",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "updatedAt",
+                  "disabled": true
+                },
+                {
+                  "key": "dir",
+                  "value": "desc",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"items\": [\n      {\n        \"internalName\": \"Winter beach escapes – destination pages\",\n        \"title\": \"Winter by the sea\",\n        \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n        \"desktopImage\": {\n          \"mediaId\": \"med_9b21\",\n          \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n          \"width\": 2400,\n          \"height\": 600\n        },\n        \"mobileImage\": {\n          \"mediaId\": \"med_9b21\",\n          \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n          \"width\": 750,\n          \"height\": 420\n        },\n        \"alt\": \"Balcony lounge facing the sea\",\n        \"ctaLabel\": \"See beach stays\",\n        \"ctaUrl\": \"/stays/coxs-bazar\",\n        \"locale\": \"en\",\n        \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n        \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n        \"priority\": 80,\n        \"displayOrder\": 0,\n        \"placements\": [\n          \"destination_pages\",\n          \"homepage_hero\"\n        ],\n        \"audience\": \"everyone\",\n        \"location\": \"\",\n        \"campaign\": \"winter-2026\",\n        \"id\": \"pb_winter\",\n        \"state\": \"published\",\n        \"status\": \"published\",\n        \"version\": 4,\n        \"createdAt\": \"2026-11-18T08:00:00.000Z\",\n        \"updatedAt\": \"2026-12-06T09:12:00.000Z\",\n        \"updatedBy\": {\n          \"id\": \"adm_02\",\n          \"name\": \"Stayverz Marketing\",\n          \"role\": \"admin\"\n        },\n        \"publishedAt\": \"2026-11-28T00:00:00.000Z\",\n        \"publishedBy\": {\n          \"id\": \"adm_02\",\n          \"name\": \"Stayverz Marketing\",\n          \"role\": \"admin\"\n        }\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"pageSize\": 20\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/promos/banners/{id}",
+          "request": {
+            "method": "GET",
+            "description": "One banner.\n\nPermission: promos.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners/{{bannerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners",
+                "{{bannerId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"internalName\": \"Winter beach escapes – destination pages\",\n    \"title\": \"Winter by the sea\",\n    \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n    \"desktopImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n      \"width\": 2400,\n      \"height\": 600\n    },\n    \"mobileImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n      \"width\": 750,\n      \"height\": 420\n    },\n    \"alt\": \"Balcony lounge facing the sea\",\n    \"ctaLabel\": \"See beach stays\",\n    \"ctaUrl\": \"/stays/coxs-bazar\",\n    \"locale\": \"en\",\n    \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n    \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n    \"priority\": 80,\n    \"displayOrder\": 0,\n    \"placements\": [\n      \"destination_pages\",\n      \"homepage_hero\"\n    ],\n    \"audience\": \"everyone\",\n    \"location\": \"\",\n    \"campaign\": \"winter-2026\",\n    \"id\": \"pb_winter\",\n    \"state\": \"published\",\n    \"status\": \"published\",\n    \"version\": 4,\n    \"createdAt\": \"2026-11-18T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T09:12:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-11-28T00:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/promos/banners",
+          "request": {
+            "method": "POST",
+            "description": "Create a banner. Always a draft.\n\nPermission: promos.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"internalName\": \"Winter beach escapes – destination pages\",\n  \"title\": \"Winter by the sea\",\n  \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n  \"desktopImage\": {\n    \"mediaId\": \"med_9b21\",\n    \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n    \"width\": 2400,\n    \"height\": 600\n  },\n  \"mobileImage\": {\n    \"mediaId\": \"med_9b21\",\n    \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n    \"width\": 750,\n    \"height\": 420\n  },\n  \"alt\": \"Balcony lounge facing the sea\",\n  \"ctaLabel\": \"See beach stays\",\n  \"ctaUrl\": \"/stays/coxs-bazar\",\n  \"locale\": \"en\",\n  \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n  \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n  \"priority\": 80,\n  \"displayOrder\": 0,\n  \"placements\": [\n    \"destination_pages\",\n    \"homepage_hero\"\n  ],\n  \"audience\": \"everyone\",\n  \"location\": \"\",\n  \"campaign\": \"winter-2026\",\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"internalName\": \"Winter beach escapes – destination pages\",\n    \"title\": \"Winter by the sea\",\n    \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n    \"desktopImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n      \"width\": 2400,\n      \"height\": 600\n    },\n    \"mobileImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n      \"width\": 750,\n      \"height\": 420\n    },\n    \"alt\": \"Balcony lounge facing the sea\",\n    \"ctaLabel\": \"See beach stays\",\n    \"ctaUrl\": \"/stays/coxs-bazar\",\n    \"locale\": \"en\",\n    \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n    \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n    \"priority\": 80,\n    \"displayOrder\": 0,\n    \"placements\": [\n      \"destination_pages\",\n      \"homepage_hero\"\n    ],\n    \"audience\": \"everyone\",\n    \"location\": \"\",\n    \"campaign\": \"winter-2026\",\n    \"id\": \"pb_winter\",\n    \"state\": \"draft\",\n    \"status\": \"draft\",\n    \"version\": 1,\n    \"createdAt\": \"2026-11-18T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T09:12:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": null,\n    \"publishedBy\": null\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/promos/banners/{id}",
+          "request": {
+            "method": "PUT",
+            "description": "Save a banner. A live banner changes on the public site at once (after cache revalidation).\n\nPermission: promos.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners/{{bannerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners",
+                "{{bannerId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"internalName\": \"Winter beach escapes – destination pages\",\n  \"title\": \"Winter by the sea\",\n  \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n  \"desktopImage\": {\n    \"mediaId\": \"med_9b21\",\n    \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n    \"width\": 2400,\n    \"height\": 600\n  },\n  \"mobileImage\": {\n    \"mediaId\": \"med_9b21\",\n    \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n    \"width\": 750,\n    \"height\": 420\n  },\n  \"alt\": \"Balcony lounge facing the sea\",\n  \"ctaLabel\": \"See beach stays\",\n  \"ctaUrl\": \"/stays/coxs-bazar\",\n  \"locale\": \"en\",\n  \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n  \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n  \"priority\": 80,\n  \"displayOrder\": 0,\n  \"placements\": [\n    \"destination_pages\",\n    \"homepage_hero\"\n  ],\n  \"audience\": \"everyone\",\n  \"location\": \"\",\n  \"campaign\": \"winter-2026\",\n  \"baseVersion\": 4,\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"internalName\": \"Winter beach escapes – destination pages\",\n    \"title\": \"Winter by the sea\",\n    \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n    \"desktopImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n      \"width\": 2400,\n      \"height\": 600\n    },\n    \"mobileImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n      \"width\": 750,\n      \"height\": 420\n    },\n    \"alt\": \"Balcony lounge facing the sea\",\n    \"ctaLabel\": \"See beach stays\",\n    \"ctaUrl\": \"/stays/coxs-bazar\",\n    \"locale\": \"en\",\n    \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n    \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n    \"priority\": 80,\n    \"displayOrder\": 0,\n    \"placements\": [\n      \"destination_pages\",\n      \"homepage_hero\"\n    ],\n    \"audience\": \"everyone\",\n    \"location\": \"\",\n    \"campaign\": \"winter-2026\",\n    \"id\": \"pb_winter\",\n    \"state\": \"published\",\n    \"status\": \"published\",\n    \"version\": 5,\n    \"createdAt\": \"2026-11-18T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T09:12:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-11-28T00:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/promos/banners/{id}/duplicate",
+          "request": {
+            "method": "POST",
+            "description": "Copy a banner as a new draft named “… (copy)”.\n\nPermission: promos.manage",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners/{{bannerId}}/duplicate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners",
+                "{{bannerId}}",
+                "duplicate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"internalName\": \"Winter beach escapes – destination pages (copy)\",\n    \"title\": \"Winter by the sea\",\n    \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n    \"desktopImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n      \"width\": 2400,\n      \"height\": 600\n    },\n    \"mobileImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n      \"width\": 750,\n      \"height\": 420\n    },\n    \"alt\": \"Balcony lounge facing the sea\",\n    \"ctaLabel\": \"See beach stays\",\n    \"ctaUrl\": \"/stays/coxs-bazar\",\n    \"locale\": \"en\",\n    \"startsAt\": null,\n    \"endsAt\": null,\n    \"priority\": 80,\n    \"displayOrder\": 0,\n    \"placements\": [\n      \"destination_pages\",\n      \"homepage_hero\"\n    ],\n    \"audience\": \"everyone\",\n    \"location\": \"\",\n    \"campaign\": \"winter-2026\",\n    \"id\": \"pb_01JG\",\n    \"state\": \"draft\",\n    \"status\": \"draft\",\n    \"version\": 1,\n    \"createdAt\": \"2026-11-18T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T09:12:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": null,\n    \"publishedBy\": null\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/promos/banners/{id}/publish",
+          "request": {
+            "method": "POST",
+            "description": "Make a banner live (or scheduled when `startsAt` is in the future).\n\nPermission: promos.publish",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners/{{bannerId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners",
+                "{{bannerId}}",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"internalName\": \"Winter beach escapes – destination pages\",\n    \"title\": \"Winter by the sea\",\n    \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n    \"desktopImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n      \"width\": 2400,\n      \"height\": 600\n    },\n    \"mobileImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n      \"width\": 750,\n      \"height\": 420\n    },\n    \"alt\": \"Balcony lounge facing the sea\",\n    \"ctaLabel\": \"See beach stays\",\n    \"ctaUrl\": \"/stays/coxs-bazar\",\n    \"locale\": \"en\",\n    \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n    \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n    \"priority\": 80,\n    \"displayOrder\": 0,\n    \"placements\": [\n      \"destination_pages\",\n      \"homepage_hero\"\n    ],\n    \"audience\": \"everyone\",\n    \"location\": \"\",\n    \"campaign\": \"winter-2026\",\n    \"id\": \"pb_winter\",\n    \"state\": \"published\",\n    \"status\": \"published\",\n    \"version\": 4,\n    \"createdAt\": \"2026-11-18T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T09:12:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-11-28T00:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/promos/banners/{id}/unpublish",
+          "request": {
+            "method": "POST",
+            "description": "Take a banner offline (back to draft). Also restores an archived banner to draft.\n\nPermission: promos.publish",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners/{{bannerId}}/unpublish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners",
+                "{{bannerId}}",
+                "unpublish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Offer paused\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"internalName\": \"Winter beach escapes – destination pages\",\n    \"title\": \"Winter by the sea\",\n    \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n    \"desktopImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n      \"width\": 2400,\n      \"height\": 600\n    },\n    \"mobileImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n      \"width\": 750,\n      \"height\": 420\n    },\n    \"alt\": \"Balcony lounge facing the sea\",\n    \"ctaLabel\": \"See beach stays\",\n    \"ctaUrl\": \"/stays/coxs-bazar\",\n    \"locale\": \"en\",\n    \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n    \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n    \"priority\": 80,\n    \"displayOrder\": 0,\n    \"placements\": [\n      \"destination_pages\",\n      \"homepage_hero\"\n    ],\n    \"audience\": \"everyone\",\n    \"location\": \"\",\n    \"campaign\": \"winter-2026\",\n    \"id\": \"pb_winter\",\n    \"state\": \"draft\",\n    \"status\": \"draft\",\n    \"version\": 5,\n    \"createdAt\": \"2026-11-18T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T09:12:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-11-28T00:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/promos/banners/{id}/archive",
+          "request": {
+            "method": "POST",
+            "description": "Archive a banner: offline and hidden from the list. Analytics are kept.\n\nPermission: promos.publish",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners/{{bannerId}}/archive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners",
+                "{{bannerId}}",
+                "archive"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Campaign finished\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"internalName\": \"Winter beach escapes – destination pages\",\n    \"title\": \"Winter by the sea\",\n    \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n    \"desktopImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n      \"width\": 2400,\n      \"height\": 600\n    },\n    \"mobileImage\": {\n      \"mediaId\": \"med_9b21\",\n      \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n      \"width\": 750,\n      \"height\": 420\n    },\n    \"alt\": \"Balcony lounge facing the sea\",\n    \"ctaLabel\": \"See beach stays\",\n    \"ctaUrl\": \"/stays/coxs-bazar\",\n    \"locale\": \"en\",\n    \"startsAt\": \"2026-11-28T00:00:00.000Z\",\n    \"endsAt\": \"2027-01-17T23:59:00.000Z\",\n    \"priority\": 80,\n    \"displayOrder\": 0,\n    \"placements\": [\n      \"destination_pages\",\n      \"homepage_hero\"\n    ],\n    \"audience\": \"everyone\",\n    \"location\": \"\",\n    \"campaign\": \"winter-2026\",\n    \"id\": \"pb_winter\",\n    \"state\": \"archived\",\n    \"status\": \"archived\",\n    \"version\": 5,\n    \"createdAt\": \"2026-11-18T08:00:00.000Z\",\n    \"updatedAt\": \"2026-12-06T09:12:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    },\n    \"publishedAt\": \"2026-11-28T00:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"adm_02\",\n      \"name\": \"Stayverz Marketing\",\n      \"role\": \"admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/promos/banners/bulk",
+          "request": {
+            "method": "POST",
+            "description": "Publish, unpublish or archive up to 100 banners. Each row succeeds or fails on its own.\n\nPermission: promos.publish",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/banners/bulk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "banners",
+                "bulk"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"pb_winter\",\n    \"pb_draft\"\n  ],\n  \"action\": \"publish\",\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"pb_winter\",\n      \"ok\": true\n    },\n    {\n      \"id\": \"pb_draft\",\n      \"ok\": false,\n      \"error\": \"no_image\"\n    }\n  ],\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/promos/campaigns",
+          "request": {
+            "method": "GET",
+            "description": "Distinct campaign codes in use (filters).\n\nPermission: promos.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/campaigns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "campaigns"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    \"city-breaks\",\n    \"eid-2027\",\n    \"winter-2026\"\n  ],\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Placements",
+      "item": [
+        {
+          "name": "GET /admin/promos/placements",
+          "request": {
+            "method": "GET",
+            "description": "Every placement with its current live-banner count.\n\nPermission: promos.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/placements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "placements"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"key\": \"destination_pages\",\n      \"name\": \"Category and destination pages\",\n      \"description\": \"Under the page introduction.\",\n      \"location\": \"/stays/… and /categories/…\",\n      \"devices\": [\n        \"desktop\",\n        \"mobile\"\n      ],\n      \"desktopWidth\": 1200,\n      \"desktopHeight\": 300,\n      \"mobileWidth\": 750,\n      \"mobileHeight\": 420,\n      \"maxActive\": 1,\n      \"mode\": \"priority\",\n      \"rotationSeconds\": 6,\n      \"active\": true,\n      \"id\": \"plc_destination\",\n      \"liveCount\": 2,\n      \"updatedAt\": \"2026-11-01T08:00:00.000Z\",\n      \"updatedBy\": {\n        \"id\": \"sa_01\",\n        \"name\": \"Stayverz Super Admin\",\n        \"role\": \"super_admin\"\n      }\n    }\n  ],\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/promos/placements",
+          "request": {
+            "method": "POST",
+            "description": "Define a new placement (Super Admin).\n\nPermission: promos.placements",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/placements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "placements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"search_map\",\n  \"name\": \"Search map overlay\",\n  \"description\": \"Under the page introduction.\",\n  \"location\": \"/stays/… and /categories/…\",\n  \"devices\": [\n    \"desktop\",\n    \"mobile\"\n  ],\n  \"desktopWidth\": 1200,\n  \"desktopHeight\": 300,\n  \"mobileWidth\": 750,\n  \"mobileHeight\": 420,\n  \"maxActive\": 1,\n  \"mode\": \"priority\",\n  \"rotationSeconds\": 6,\n  \"active\": true,\n  \"reason\": \"New slot for the map view\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"key\": \"search_map\",\n    \"name\": \"Search map overlay\",\n    \"description\": \"Under the page introduction.\",\n    \"location\": \"/stays/… and /categories/…\",\n    \"devices\": [\n      \"desktop\",\n      \"mobile\"\n    ],\n    \"desktopWidth\": 1200,\n    \"desktopHeight\": 300,\n    \"mobileWidth\": 750,\n    \"mobileHeight\": 420,\n    \"maxActive\": 1,\n    \"mode\": \"priority\",\n    \"rotationSeconds\": 6,\n    \"active\": true,\n    \"id\": \"plc_01JH\",\n    \"liveCount\": 0,\n    \"updatedAt\": \"2026-11-01T08:00:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/promos/placements/{id}",
+          "request": {
+            "method": "PUT",
+            "description": "Change a placement definition (Super Admin).\n\nPermission: promos.placements",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/placements/{{placementId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "placements",
+                "{{placementId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"destination_pages\",\n  \"name\": \"Category and destination pages\",\n  \"description\": \"Under the page introduction.\",\n  \"location\": \"/stays/… and /categories/…\",\n  \"devices\": [\n    \"desktop\",\n    \"mobile\"\n  ],\n  \"desktopWidth\": 1200,\n  \"desktopHeight\": 300,\n  \"mobileWidth\": 750,\n  \"mobileHeight\": 420,\n  \"maxActive\": 2,\n  \"mode\": \"priority\",\n  \"rotationSeconds\": 6,\n  \"active\": true,\n  \"reason\": \"Allow two destination banners\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"key\": \"destination_pages\",\n    \"name\": \"Category and destination pages\",\n    \"description\": \"Under the page introduction.\",\n    \"location\": \"/stays/… and /categories/…\",\n    \"devices\": [\n      \"desktop\",\n      \"mobile\"\n    ],\n    \"desktopWidth\": 1200,\n    \"desktopHeight\": 300,\n    \"mobileWidth\": 750,\n    \"mobileHeight\": 420,\n    \"maxActive\": 2,\n    \"mode\": \"priority\",\n    \"rotationSeconds\": 6,\n    \"active\": true,\n    \"id\": \"plc_destination\",\n    \"liveCount\": 2,\n    \"updatedAt\": \"2026-11-01T08:00:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "GET /admin/promos/analytics",
+          "request": {
+            "method": "GET",
+            "description": "Totals, breakdowns and a daily series for a date range.\n\nPermission: promos.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/promos/analytics?from=2026-11-09&to=2026-12-08",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "promos",
+                "analytics"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-11-09",
+                  "disabled": false
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-08",
+                  "disabled": false
+                },
+                {
+                  "key": "placement",
+                  "value": "destination_pages",
+                  "disabled": true
+                },
+                {
+                  "key": "campaign",
+                  "value": "winter-2026",
+                  "disabled": true
+                },
+                {
+                  "key": "bannerId",
+                  "value": "pb_winter",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"from\": \"2026-11-09\",\n    \"to\": \"2026-12-08\",\n    \"totals\": {\n      \"impressions\": 44458,\n      \"clicks\": 742,\n      \"ctr\": 0.0167\n    },\n    \"byBanner\": [\n      {\n        \"key\": \"pb_winter\",\n        \"label\": \"Winter beach escapes – destination pages\",\n        \"impressions\": 36300,\n        \"clicks\": 604,\n        \"ctr\": 0.0166\n      },\n      {\n        \"key\": \"pb_city\",\n        \"label\": \"City breaks – listing details\",\n        \"impressions\": 3978,\n        \"clicks\": 69,\n        \"ctr\": 0.0173\n      }\n    ],\n    \"byPlacement\": [\n      {\n        \"key\": \"homepage_hero\",\n        \"label\": \"Homepage hero\",\n        \"impressions\": 26400,\n        \"clicks\": 440,\n        \"ctr\": 0.0167\n      },\n      {\n        \"key\": \"destination_pages\",\n        \"label\": \"Category and destination pages\",\n        \"impressions\": 14080,\n        \"clicks\": 233,\n        \"ctr\": 0.0165\n      }\n    ],\n    \"byCampaign\": [\n      {\n        \"key\": \"winter-2026\",\n        \"label\": \"winter-2026\",\n        \"impressions\": 40480,\n        \"clicks\": 673,\n        \"ctr\": 0.0166\n      },\n      {\n        \"key\": \"city-breaks\",\n        \"label\": \"city-breaks\",\n        \"impressions\": 3978,\n        \"clicks\": 69,\n        \"ctr\": 0.0173\n      }\n    ],\n    \"daily\": [\n      {\n        \"date\": \"2026-12-07\",\n        \"impressions\": 4380,\n        \"clicks\": 71\n      },\n      {\n        \"date\": \"2026-12-08\",\n        \"impressions\": 4212,\n        \"clicks\": 69\n      }\n    ]\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Public delivery and tracking",
+      "item": [
+        {
+          "name": "GET /public/promos/placements/{key}",
+          "request": {
+            "method": "GET",
+            "description": "Live banners for one placement, ordered and capped at `maxActive`.\n\nPermission: public",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/public/promos/placements/{{placementKey}}?locale=en",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "promos",
+                "placements",
+                "{{placementKey}}"
+              ],
+              "query": [
+                {
+                  "key": "locale",
+                  "value": "en",
+                  "disabled": false
+                },
+                {
+                  "key": "location",
+                  "value": "coxs-bazar",
+                  "disabled": true
+                },
+                {
+                  "key": "audience",
+                  "value": "signed_out",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"placement\": {\n      \"key\": \"destination_pages\",\n      \"devices\": [\n        \"desktop\",\n        \"mobile\"\n      ],\n      \"desktopWidth\": 1200,\n      \"desktopHeight\": 300,\n      \"mobileWidth\": 750,\n      \"mobileHeight\": 420,\n      \"mode\": \"priority\",\n      \"rotationSeconds\": 6\n    },\n    \"banners\": [\n      {\n        \"id\": \"pb_winter\",\n        \"title\": \"Winter by the sea\",\n        \"subtitle\": \"Beach stays in Cox's Bazar from ৳2,500 a night.\",\n        \"desktopImage\": {\n          \"mediaId\": \"med_9b21\",\n          \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-desktop.webp?v=1\",\n          \"width\": 2400,\n          \"height\": 600\n        },\n        \"mobileImage\": {\n          \"mediaId\": \"med_9b21\",\n          \"url\": \"https://cdn.styverze.com/media/med_9b21/winter-mobile.webp?v=1\",\n          \"width\": 750,\n          \"height\": 420\n        },\n        \"alt\": \"Balcony lounge facing the sea\",\n        \"ctaLabel\": \"See beach stays\",\n        \"ctaUrl\": \"/stays/coxs-bazar\",\n        \"campaign\": \"winter-2026\"\n      }\n    ]\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /public/promos/events",
+          "request": {
+            "method": "POST",
+            "description": "Record impressions and clicks (batched beacon from the public site).\n\nPermission: public",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/public/promos/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "promos",
+                "events"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": [\n    {\n      \"type\": \"impression\",\n      \"bannerId\": \"pb_winter\",\n      \"placement\": \"destination_pages\",\n      \"sessionId\": \"5f0c2a7e-9d1b-4b4e-8a51-2f3e0c9b7d11\",\n      \"device\": \"mobile\",\n      \"locale\": \"en\",\n      \"at\": \"2026-12-08T09:30:00.000Z\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"accepted\": 1\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

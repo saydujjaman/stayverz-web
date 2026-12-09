@@ -1,0 +1,511 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(
+    --font-brand,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif
+  );
+
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /*
+   * Colors come from the semantic theme variables in :root below (Figma
+   * values by default; the server theme can override them). Existing names
+   * stay so components keep working; semantic aliases sit next to them.
+   */
+  --color-primary-tint: var(--sv-primary-tint);
+  --color-primary-bright: var(--sv-primary-bright);
+  --color-primary: var(--sv-primary);
+  --color-primary-strong: var(--sv-primary-hover);
+  --color-primary-foreground: var(--sv-primary-foreground);
+
+  --color-secondary: var(--sv-secondary);
+  --color-secondary-foreground: var(--sv-secondary-foreground);
+
+  --color-teal-tint: var(--sv-accent-tint);
+  --color-teal: var(--sv-accent);
+  --color-teal-strong: var(--sv-accent-hover);
+  --color-accent: var(--sv-accent);
+  --color-accent-foreground: var(--sv-accent-foreground);
+
+  --color-ink: var(--sv-text-primary);
+  --color-ink-secondary: var(--sv-text-secondary);
+  --color-ink-subtle: var(--sv-text-subtle);
+  --color-ink-disabled: var(--sv-text-disabled);
+  --color-logo-ink: var(--sv-logo-ink);
+
+  --color-border: var(--sv-border);
+  --color-border-strong: var(--sv-border-strong);
+  --color-background: var(--sv-background);
+  --color-surface-subtle: var(--sv-surface-subtle);
+  --color-surface: var(--sv-surface);
+  --color-overlay: color-mix(in srgb, var(--sv-text-primary) 40%, transparent);
+
+  --color-success-tint: var(--sv-success-tint);
+  --color-success-bright: var(--sv-success-bright);
+  --color-success: var(--sv-success);
+  --color-star: var(--sv-star);
+
+  --color-warning-tint: var(--sv-warning-tint);
+  --color-warning: var(--sv-warning);
+  --color-danger-tint: var(--sv-error-tint);
+  --color-danger: var(--sv-error);
+  --color-info-tint: var(--sv-info-tint);
+  --color-info: var(--sv-info);
+
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius-tile: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+
+  --shadow-popover: 0 8px 24px color-mix(in srgb, var(--sv-text-primary) 18%, transparent);
+  --shadow-modal: 0 16px 48px rgb(0 0 0 / 0.18);
+  /* Admin console surfaces: hairline lift, never a heavy drop shadow. */
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 0 0 1px rgb(16 24 40 / 0.02);
+  --shadow-raised: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 12px -2px rgb(16 24 40 / 0.06);
+
+  /* Figma text styles (02 · Components > A · Text styles) */
+  --text-hero: 44px;
+  --text-hero--line-height: 1.1;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 700;
+  --text-display: 32px;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 700;
+  --text-h2: 24px;
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 600;
+  --text-h3: 18px;
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-body: 15px;
+  --text-body--line-height: 1.55;
+  --text-small: 13px;
+  --text-small--line-height: 1.5;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 500;
+  --text-label: 11px;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 600;
+  --text-button: 15px;
+  --text-button--line-height: 1;
+  --text-button--font-weight: 600;
+  --text-button-sm: 14px;
+  --text-button-sm--line-height: 1;
+  --text-button-sm--font-weight: 600;
+  --text-price: 18px;
+  --text-price--line-height: 1.3;
+  --text-price--letter-spacing: -0.01em;
+  --text-price--font-weight: 600;
+
+  /* Handoff layout: mobile web below 900 px, tablet layout below 1100 px. */
+  --breakpoint-desktop: 56.25rem;
+  --breakpoint-wide: 68.75rem;
+
+  --spacing-header: 72px;
+  --spacing-sidebar: 280px;
+  --spacing-bottom-nav: 64px;
+
+  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-toast-in: toast-in 200ms ease-out;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-rise: rise 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 160ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-grow-y: grow-y 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-grow-x: grow-x 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}
+
+/*
+ * Semantic theme tokens with the Figma design-system values (variables
+ * collection in design_asset). lib/theme/tokens.ts lists the same names and
+ * defaults; the root layout overrides them from the server theme.
+ */
+:root {
+  --sv-primary: #cc4a17; /* brand/orange-700, action/primary */
+  --sv-primary-hover: #a8380f; /* brand/orange-800, action/primary-hover */
+  --sv-primary-bright: #ec5a24; /* brand/orange-600 */
+  --sv-primary-tint: #fdeee8; /* brand/orange-50 */
+  --sv-primary-foreground: #ffffff;
+  --sv-secondary: #f6f7f8; /* surface/50 */
+  --sv-secondary-foreground: #171717; /* ink/900 */
+  --sv-accent: #0e7c79; /* accent/teal-600 */
+  --sv-accent-hover: #0a5f5d; /* accent/teal-700 */
+  --sv-accent-tint: #e7f4f3; /* accent/teal-50 */
+  --sv-accent-foreground: #ffffff;
+  --sv-background: #ffffff; /* base/white */
+  --sv-surface: #ffffff; /* base/white */
+  --sv-surface-subtle: #f6f7f8; /* surface/50 */
+  --sv-text-primary: #171717; /* ink/900 */
+  --sv-text-secondary: #33383b; /* ink/700 */
+  --sv-text-subtle: #6b7177; /* ink/500 */
+  --sv-text-disabled: #a6abb0; /* ink/300 */
+  --sv-logo-ink: #333333;
+  --sv-border: #e6e8ea; /* line/200 */
+  --sv-border-strong: #d9dce0; /* surface/placeholder */
+  --sv-success: #217a52; /* support/success-700 */
+  --sv-success-bright: #2e9e6b; /* support/success-600 */
+  --sv-success-tint: #e8f5ee; /* support/success-50 */
+  --sv-warning: #a8620a; /* status/warn-600 */
+  --sv-warning-tint: #fdf3e1; /* status/warn-50 */
+  --sv-error: #c93a3a; /* status/danger-600 */
+  --sv-error-tint: #fbebeb; /* status/danger-50 */
+  --sv-info: #0e7c79; /* no info color in the design system: uses accent/teal-600 */
+  --sv-info-tint: #e7f4f3; /* accent/teal-50 */
+  --sv-star: #f5a623; /* support/star-amber */
+}
+
+/* Bangla: Latin stays in the brand font, Bengali glyphs use Noto Sans Bengali (loaded only when used). */
+:lang(bn) body {
+  font-family: var(--font-brand), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Loading placeholder: a soft light sweep over the surface and line greys. */
+@utility skeleton {
+  background-color: var(--color-surface-subtle);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-subtle) 0%,
+    var(--color-border) 45%,
+    var(--color-surface-subtle) 90%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* Brand loader: breathing mark, a soft light arc circling it, three dots. */
+@keyframes brand-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes brand-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brand-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@utility brand-loader-mark {
+  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--sv-text-primary) 18%, transparent));
+  animation: brand-breathe 1.8s ease-in-out infinite;
+}
+
+@utility brand-loader-ring {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--sv-text-disabled) 45%, transparent) 70deg,
+    color-mix(in srgb, var(--sv-text-disabled) 15%, transparent) 140deg,
+    transparent 200deg
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: brand-orbit 2.4s linear infinite;
+}
+
+@utility brand-loader-dot {
+  animation: brand-dot 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader-mark,
+  .brand-loader-ring,
+  .brand-loader-dot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility hatch-blocked {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sv-text-disabled) 28%, transparent) 0 2px,
+    transparent 2px 8px
+  );
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+/* Admin console canvas and typography: a cool neutral backdrop so white surfaces read as layers. */
+@layer base {
+  .admin-ui {
+    --admin-canvas: color-mix(in srgb, var(--sv-surface-subtle) 72%, var(--sv-surface));
+    background: var(--admin-canvas);
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  .admin-ui ::selection {
+    background: color-mix(in srgb, var(--sv-accent) 18%, transparent);
+  }
+}
+
+/* Admin console: native checkboxes, radios and date pickers share one look. Scoped so the Host Dashboard is untouched. */
+@layer base {
+  .admin-ui input[type="checkbox"],
+  .admin-ui input[type="radio"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--sv-accent);
+    cursor: pointer;
+  }
+  .admin-ui input[type="checkbox"]:focus-visible,
+  .admin-ui input[type="radio"]:focus-visible {
+    outline: 2px solid var(--sv-primary);
+    outline-offset: 2px;
+  }
+  .admin-ui input:disabled,
+  .admin-ui select:disabled,
+  .admin-ui textarea:disabled {
+    cursor: not-allowed;
+  }
+  .admin-ui input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+  }
+  .admin-ui input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+}
+
+/*
+ * Admin console motion: short, transform/opacity only, so nothing waits on it and nothing
+ * re-lays out. The base layer already shortens every animation to 1 ms under reduced motion;
+ * the block at the end also drops the transforms so content is simply there.
+ */
+@layer components {
+  /* Buttons (the shared Button uses rounded-control) get a soft lift and press. */
+  .admin-ui :is(a, button).rounded-control {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: 160ms;
+  }
+  .admin-ui :is(a, button).rounded-control:not(:disabled):active {
+    transform: translateY(1px) scale(0.985);
+  }
+
+  /* Menus open with a small fade and scale; dialogs on desktop too; the side sheet eases in. */
+  .admin-ui [role="menu"].animate-fade-in {
+    animation: var(--animate-pop);
+    transform-origin: top right;
+  }
+  @media (min-width: 56.25rem) {
+    .admin-ui dialog[open].desktop\:open\:animate-fade-in {
+      animation: var(--animate-pop);
+    }
+  }
+
+  /* Cards that link somewhere lift a little on hover. */
+  .admin-lift {
+    transition:
+      box-shadow 200ms ease,
+      border-color 200ms ease,
+      transform 200ms ease;
+  }
+  @media (hover: hover) {
+    .admin-lift:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-raised);
+    }
+  }
+
+  /* Overview sections arrive in a short stagger; capped so the last one starts by 200 ms. */
+  .admin-stagger > * {
+    animation: var(--animate-rise);
+  }
+  .admin-stagger > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .admin-stagger > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .admin-stagger > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .admin-stagger > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+
+  /* Chart hover card: hidden until its column is hovered or focused. */
+  .chart-tip {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease,
+      visibility 0s linear 150ms;
+  }
+  .group\/col:hover .chart-tip,
+  .group\/col:focus-visible .chart-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-stagger > *,
+    .admin-ui .animate-grow-x,
+    .admin-ui .animate-grow-y,
+    .admin-ui .animate-rise {
+      animation: none;
+    }
+    .admin-lift:hover,
+    .admin-ui :is(a, button).rounded-control:not(:disabled):active {
+      transform: none;
+    }
+  }
+}

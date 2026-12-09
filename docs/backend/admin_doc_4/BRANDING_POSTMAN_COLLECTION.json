@@ -1,0 +1,414 @@
+{
+  "info": {
+    "name": "Stayverz Branding API (Package 4)",
+    "description": "Branding endpoints only. Use together with the Package 1 collection (docs/backend/admin/ADMIN_POSTMAN_COLLECTION.json) for sign-in and tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "revisionId",
+      "value": "brev_3"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Branding configuration",
+      "item": [
+        {
+          "name": "GET /admin/branding",
+          "request": {
+            "method": "GET",
+            "description": "The draft and published branding, version numbers and what is not published yet.\n\nPermission: branding.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/branding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "branding"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"draft\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#1d4ed8\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"published\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#cc4a17\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"version\": 7,\n    \"publishedRevision\": 3,\n    \"unpublishedChanges\": [\n      \"identity.primaryColor\"\n    ],\n    \"updatedAt\": \"2026-12-08T06:00:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/branding/draft",
+          "request": {
+            "method": "PUT",
+            "description": "Save the draft. Never changes anything public.\n\nPermission: branding.edit",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/branding/draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "branding",
+                "draft"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity\": {\n    \"displayName\": \"Stayverz\",\n    \"shortName\": \"Stayverz\",\n    \"primaryColor\": \"#1d4ed8\",\n    \"secondaryColor\": \"#f6f7f8\",\n    \"accentColor\": \"#0e7c79\"\n  },\n  \"assets\": {\n    \"logo\": \"brand_2w\",\n    \"logo_reversed\": null,\n    \"logo_compact\": null,\n    \"favicon\": null,\n    \"pwa_icon\": null,\n    \"app_icon\": null,\n    \"splash_logo\": null,\n    \"og_logo\": null,\n    \"email_logo\": null\n  },\n  \"baseVersion\": 6,\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"draft\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#1d4ed8\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"published\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#cc4a17\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"version\": 7,\n    \"publishedRevision\": 3,\n    \"unpublishedChanges\": [\n      \"identity.primaryColor\"\n    ],\n    \"updatedAt\": \"2026-12-08T06:00:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/branding/draft/discard",
+          "request": {
+            "method": "POST",
+            "description": "Reset the draft to the published branding.\n\nPermission: branding.edit",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/branding/draft/discard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "branding",
+                "draft",
+                "discard"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"draft\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#cc4a17\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"published\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#cc4a17\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"version\": 8,\n    \"publishedRevision\": 3,\n    \"unpublishedChanges\": [],\n    \"updatedAt\": \"2026-12-08T06:00:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Publishing and versions",
+      "item": [
+        {
+          "name": "POST /admin/branding/publish",
+          "request": {
+            "method": "POST",
+            "description": "Publish the draft as a new version.\n\nPermission: branding.publish",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/branding/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "branding",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"baseVersion\": 7,\n  \"reason\": \"Winter campaign colours approved by marketing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"draft\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#1d4ed8\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"published\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#1d4ed8\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"version\": 8,\n    \"publishedRevision\": 4,\n    \"unpublishedChanges\": [],\n    \"updatedAt\": \"2026-12-08T06:00:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/branding/revisions",
+          "request": {
+            "method": "GET",
+            "description": "Published versions, newest first (no snapshots).\n\nPermission: branding.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/branding/revisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "branding",
+                "revisions"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"brev_3\",\n      \"number\": 3,\n      \"kind\": \"published\",\n      \"restoredFrom\": null,\n      \"changes\": [\n        \"assets.logo\"\n      ],\n      \"note\": \"New logo for the winter campaign\",\n      \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n      \"publishedBy\": {\n        \"id\": \"sa_01\",\n        \"name\": \"Stayverz Super Admin\",\n        \"role\": \"super_admin\"\n      },\n      \"current\": true\n    }\n  ],\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/branding/revisions/{id}",
+          "request": {
+            "method": "GET",
+            "description": "One published version with its full config (preview before restoring).\n\nPermission: branding.view",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/branding/revisions/{{revisionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "branding",
+                "revisions",
+                "{{revisionId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"brev_3\",\n    \"number\": 3,\n    \"kind\": \"published\",\n    \"restoredFrom\": null,\n    \"changes\": [\n      \"assets.logo\"\n    ],\n    \"note\": \"New logo for the winter campaign\",\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    },\n    \"current\": true,\n    \"config\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#cc4a17\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/branding/revisions/{id}/rollback",
+          "request": {
+            "method": "POST",
+            "description": "Publish an earlier version again as a new version. The draft follows.\n\nPermission: branding.rollback",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/branding/revisions/{{revisionId}}/rollback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "branding",
+                "revisions",
+                "{{revisionId}}",
+                "rollback"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Campaign ended, back to the standard logo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"draft\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#1d4ed8\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"published\": {\n      \"identity\": {\n        \"displayName\": \"Stayverz\",\n        \"shortName\": \"Stayverz\",\n        \"primaryColor\": \"#cc4a17\",\n        \"secondaryColor\": \"#f6f7f8\",\n        \"accentColor\": \"#0e7c79\"\n      },\n      \"assets\": {\n        \"logo\": {\n          \"id\": \"brand_2w\",\n          \"slot\": \"logo\",\n          \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n          \"mimeType\": \"image/svg+xml\",\n          \"width\": 500,\n          \"height\": 112,\n          \"sizeBytes\": 4852,\n          \"filename\": \"stayverz-logo.svg\",\n          \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n          \"uploadedBy\": {\n            \"id\": \"sa_01\",\n            \"name\": \"Stayverz Super Admin\",\n            \"role\": \"super_admin\"\n          }\n        },\n        \"logo_reversed\": null,\n        \"logo_compact\": null,\n        \"favicon\": null,\n        \"pwa_icon\": null,\n        \"app_icon\": null,\n        \"splash_logo\": null,\n        \"og_logo\": null,\n        \"email_logo\": null\n      }\n    },\n    \"version\": 9,\n    \"publishedRevision\": 5,\n    \"unpublishedChanges\": [],\n    \"updatedAt\": \"2026-12-08T06:00:00.000Z\",\n    \"updatedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    },\n    \"publishedAt\": \"2026-12-01T09:00:00.000Z\",\n    \"publishedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brand files",
+      "item": [
+        {
+          "name": "POST /admin/branding/assets",
+          "request": {
+            "method": "POST",
+            "description": "Upload a logo or icon for one slot. It is not used until a draft that references it is published.\n\nPermission: branding.upload",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/branding/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "branding",
+                "assets"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "slot",
+                  "value": "logo",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "reason",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"brand_2w\",\n    \"slot\": \"logo\",\n    \"url\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n    \"mimeType\": \"image/svg+xml\",\n    \"width\": 500,\n    \"height\": 112,\n    \"sizeBytes\": 4852,\n    \"filename\": \"stayverz-logo.svg\",\n    \"uploadedAt\": \"2026-12-08T05:40:00.000Z\",\n    \"uploadedBy\": {\n      \"id\": \"sa_01\",\n      \"name\": \"Stayverz Super Admin\",\n      \"role\": \"super_admin\"\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Public branding",
+      "item": [
+        {
+          "name": "GET /public/branding",
+          "request": {
+            "method": "GET",
+            "description": "Published branding with Stayverz defaults for empty slots.\n\nPermission: public",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "en"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/public/branding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "branding"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"revision\": 3,\n    \"displayName\": \"Stayverz\",\n    \"shortName\": \"Stayverz\",\n    \"colors\": {\n      \"primary\": \"#cc4a17\",\n      \"secondary\": \"#f6f7f8\",\n      \"accent\": \"#0e7c79\"\n    },\n    \"logo\": \"https://cdn.styverze.com/brand/brand_2w/logo.svg?v=1\",\n    \"logoReversed\": \"https://styverze.com/brand/stayverz-logo-reversed.svg\",\n    \"logoCompact\": \"https://styverze.com/brand/stayverz-mark.svg\",\n    \"favicon\": {\n      \"url\": \"https://styverze.com/brand/stayverz-mark.svg\",\n      \"mimeType\": \"image/svg+xml\"\n    },\n    \"pwaIcon\": {\n      \"url\": \"https://styverze.com/brand/stayverz-icon-512.png\",\n      \"size\": 512\n    },\n    \"appIcon\": {\n      \"url\": \"https://styverze.com/brand/stayverz-app-icon-1024.png\",\n      \"size\": 1024\n    },\n    \"splashLogo\": \"https://styverze.com/brand/stayverz-logo.svg\",\n    \"ogImage\": {\n      \"url\": \"https://styverze.com/brand/stayverz-og.png\",\n      \"width\": 1200,\n      \"height\": 630\n    },\n    \"email\": {\n      \"logo\": \"https://styverze.com/brand/stayverz-email-logo.png\",\n      \"logoWidth\": 250,\n      \"logoHeight\": 56,\n      \"primaryColor\": \"#cc4a17\",\n      \"displayName\": \"Stayverz\"\n    },\n    \"updatedAt\": \"2026-12-01T09:00:00.000Z\"\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

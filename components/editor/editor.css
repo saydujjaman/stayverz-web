@@ -1,0 +1,135 @@
+/* Writing surface of the rich-text editor (components/editor). Light theme only. */
+
+.editor-content {
+  min-height: 420px;
+  outline: none;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--color-ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.editor-content > * + * {
+  margin-top: 1rem;
+}
+
+.editor-content :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-ink);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.editor-content h1 { font-size: 32px; font-weight: 700; }
+.editor-content h2 { font-size: 24px; margin-top: 1.75rem; }
+.editor-content h3 { font-size: 19px; margin-top: 1.25rem; }
+.editor-content h4, .editor-content h5, .editor-content h6 { font-size: 16px; }
+
+.editor-content ul { list-style: disc; padding-left: 1.5rem; }
+.editor-content ol { list-style: decimal; padding-left: 1.5rem; }
+.editor-content li > p { margin: 0; }
+
+.editor-content blockquote {
+  border-left: 4px solid var(--color-primary);
+  padding-left: 1rem;
+  font-style: italic;
+  color: var(--color-ink);
+}
+
+.editor-content a { color: var(--color-primary-strong); text-decoration: underline; text-underline-offset: 2px; }
+
+.editor-content code {
+  border-radius: 4px;
+  background: var(--color-surface-subtle);
+  padding: 0.1em 0.3em;
+  font-size: 0.9em;
+  color: var(--color-ink);
+}
+
+.editor-content pre.editor-code,
+.editor-content pre {
+  border-radius: 12px;
+  background: var(--color-ink);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.editor-content pre code { background: transparent; color: inherit; padding: 0; }
+
+.editor-content hr { border: 0; border-top: 1px solid var(--color-border); margin: 1.5rem 0; }
+
+.editor-content hr.ProseMirror-selectednode,
+.editor-content [data-type="callout"].ProseMirror-selectednode { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.editor-content .editor-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-info) 30%, transparent);
+  background: var(--color-info-tint);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  color: var(--color-ink);
+}
+
+.editor-content .editor-callout[data-tone="tip"] { background: var(--color-teal-tint); border-color: color-mix(in srgb, var(--color-teal) 30%, transparent); }
+.editor-content .editor-callout[data-tone="warning"] { background: var(--color-warning-tint); border-color: color-mix(in srgb, var(--color-warning) 30%, transparent); }
+.editor-content .editor-callout[data-tone="success"] { background: var(--color-success-tint); border-color: color-mix(in srgb, var(--color-success) 30%, transparent); }
+
+.editor-content .tableWrapper { overflow-x: auto; margin: 1rem 0; }
+
+.editor-content table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+}
+
+.editor-content th,
+.editor-content td {
+  position: relative;
+  min-width: 80px;
+  border: 1px solid var(--color-border);
+  padding: 0.4rem 0.6rem;
+  vertical-align: top;
+}
+
+.editor-content th { background: var(--color-surface-subtle); color: var(--color-ink); font-weight: 600; text-align: left; }
+.editor-content .selectedCell::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-primary) 12%, transparent); pointer-events: none; }
+.editor-content .column-resize-handle { position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: var(--color-primary); pointer-events: none; }
+.editor-content.resize-cursor { cursor: col-resize; }
+
+.editor-content div[data-youtube-video] iframe,
+.editor-content iframe.editor-youtube,
+.editor-content .editor-youtube {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-ink);
+}
+
+.editor-content div[data-youtube-video].ProseMirror-selectednode iframe { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.editor-content p.is-editor-empty:first-child::before,
+.editor-content .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-ink-disabled);
+}
+
+.editor-content mark { border-radius: 3px; padding: 0 0.1em; color: var(--color-ink); }
+
+.editor-content .ProseMirror-gapcursor::after { border-top-color: var(--color-primary); }
+
+.editor-content:lang(bn) { font-family: var(--font-bengali), var(--font-brand), sans-serif; }
+
+@media (max-width: 40rem) {
+  .editor-content { min-height: 320px; font-size: 16px; }
+}
