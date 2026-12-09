@@ -1,37 +1,4 @@
-import {
-  Activity,
-  BarChart3,
-  CheckCheck,
-  Gift,
-  GalleryHorizontal,
-  Handshake,
-  Scale,
-  ShieldAlert,
-  SlidersHorizontal,
-  BadgePercent,
-  CalendarCheck2,
-  CalendarRange,
-  FileClock,
-  FileText,
-  Images,
-  Gauge,
-  House,
-  LifeBuoy,
-  Megaphone,
-  MessagesSquare,
-  MessageCircle,
-  Newspaper,
-  Palette,
-  ReceiptText,
-  Settings,
-  ShieldCheck,
-  Undo2,
-  UserRound,
-  Users,
-  Wallet,
-  WalletCards,
-  type LucideIcon,
-} from "lucide-react";
+import { Activity, BadgePercent, BarChart3, CalendarCheck2, CalendarRange, CheckCheck, FileClock, FileText, FolderTree, GalleryHorizontal, Gauge, Gift, Handshake, House, Images, LifeBuoy, Megaphone, MessageCircle, MessagesSquare, Newspaper, Palette, ReceiptText, Scale, Settings, ShieldAlert, ShieldCheck, SlidersHorizontal, Undo2, UserRound, Users, Wallet, WalletCards, type LucideIcon } from "lucide-react";
 import type { AdminPermission } from "@/config/admin-permissions";
 import type { MessageKey } from "@/lib/i18n/translate";
 
@@ -67,6 +34,8 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
       { href: "/admin/reservations", label: "admin.nav.reservations", icon: CalendarCheck2, permission: "reservations.view", tour: "admin.nav.bookings" },
       { href: "/admin/calendar", label: "admin.nav.calendar", icon: CalendarRange, permission: "listings.view" },
       { href: "/admin/listing-config", label: "admin.nav.listingConfig", icon: SlidersHorizontal, permission: "settings.view" },
+      // web Sprint 4: categories, their custom fields and amenities on the Stayverz API
+      { href: "/admin/listing-categories", label: "admin.nav.listingCategories", icon: FolderTree, permission: "listings.manage" },
       { href: "/admin/providers", label: "admin.nav.providers", icon: Handshake, permission: "providers.manage" },
     ],
   },

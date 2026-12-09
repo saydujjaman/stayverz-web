@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ActionButton } from "@/components/admin/action-button";
 import { StatusBadge } from "@/components/admin/ui";
 import { requestListingChangesAction, setListingStatusAction } from "@/features/admin/actions";
-import { dayOf } from "@/lib/admin/format";
+import { dayOf, placeOf } from "@/lib/admin/format";
 import { initialsOf } from "@/lib/format/text";
 import type { Formatter } from "@/lib/i18n/format";
 import type { Translate } from "@/lib/i18n/translate";
@@ -80,7 +80,7 @@ export function ListingCards({ listings, can, t, format }: { listings: AdminList
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Link href={`/admin/listings/${listing.id}`} className="line-clamp-2 text-body font-semibold text-ink hover:underline">{listing.title}</Link>
-                  <p className="mt-0.5 truncate text-small text-ink-secondary">{`${listing.area}, ${listing.city}`}</p>
+                  <p className="mt-0.5 truncate text-small text-ink-secondary">{placeOf(listing) || t("admin.listings.noLocation")}</p>
                   <p className="text-caption text-ink-subtle">{category}</p>
                 </div>
                 <p className="shrink-0 text-right">

@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { serverEnv } from "@/config/env";
 import { adminListingsService, adminOpsService, adminService, adminUsersService, isLive, publicBlogService, usesSampleData } from "@/services";
 import { liveListingDetail, type LiveListingExtras } from "@/services/stayverz/listings";
+import { catalogView, type CatalogView } from "@/services/stayverz/catalog";
 import type { AdminListing } from "@/types/admin";
 import type { LiveArea } from "@/config/live-areas";
 import type { AdminOpsService } from "@/services/admin-ops-contract";
@@ -33,6 +34,11 @@ export function adminListingsApi(): AdminService["listings"] {
 /** A listing with the API's own status, the note to the host and what is missing; null with sample data. */
 export async function getLiveListingDetail(id: string): Promise<(AdminListing & LiveListingExtras) | null> {
   return isLive("listings") ? liveListingDetail(id) : null;
+}
+
+/** Listing categories, custom fields and amenities (Stayverz API only; web Sprint 4). */
+export function getCatalogView(): Promise<CatalogView> {
+  return catalogView();
 }
 
 /** Admin operations API (approvals, resolution centre, referrals and loyalty, providers, reports). Same rules as adminApi. */

@@ -102,3 +102,8 @@ export function formatDateTime(timestamp: string, locale: string, style: "medium
 export function todayInDhaka(): IsoDate {
   return toIsoDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date()));
 }
+
+/** "Area, City" from the parts that exist ("" when neither is set, e.g. migrated listings without an address). */
+export function placeOf(item: { area?: string | null; city?: string | null }): string {
+  return [item.area, item.city].map((part) => (part ?? "").trim()).filter(Boolean).join(", ");
+}

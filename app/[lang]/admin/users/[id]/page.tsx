@@ -15,7 +15,7 @@ import { DocumentsPanel } from "@/features/admin/components/documents-panel";
 import { PropertyCalendar } from "@/features/admin/components/property-calendar";
 import { EditUserButton } from "@/features/admin/components/user-forms";
 import { setPayoutHoldAction } from "@/features/admin/ops-actions";
-import { dayOf, todayInDhaka } from "@/lib/admin/format";
+import { dayOf, placeOf, todayInDhaka } from "@/lib/admin/format";
 import type { DetailPageProps } from "@/lib/admin/page";
 import { adminApi, adminListingsApi, adminOpsApi, adminUsersApi, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
@@ -256,7 +256,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
                   <li key={listing.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
                     <div className="min-w-0">
                       <TextLink href={`/admin/listings/${listing.id}`}>{listing.title}</TextLink>
-                      <p className="text-caption text-ink-subtle">{listing.area}, {listing.city} · {format.money(listing.nightlyPrice)}</p>
+                      <p className="text-caption text-ink-subtle">{[placeOf(listing), format.money(listing.nightlyPrice)].filter(Boolean).join(" · ")}</p>
                     </div>
                     <StatusBadge status={listing.status} />
                   </li>

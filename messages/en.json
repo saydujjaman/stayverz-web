@@ -559,7 +559,8 @@
       "websiteContent": "Website Content",
       "mediaLibrary": "Media library",
       "promoBanners": "Promo Banners",
-      "branding": "Branding & Identity"
+      "branding": "Branding & Identity",
+      "listingCategories": "Categories & amenities"
     },
     "actions": {
       "add": "Add",
@@ -1201,7 +1202,8 @@
       "noteToHost": "Note sent to the host: {note}",
       "stillMissing": "Still missing before it can go live: {items}",
       "statusLater": "This change is not available for this listing.",
-      "editLater": "Editing a listing for the host moves to the Stayverz API in a later sprint."
+      "editLater": "Editing a listing for the host moves to the Stayverz API in a later sprint.",
+      "noLocation": "Location not set"
     },
     "calendar": {
       "title": "Availability",
@@ -2663,6 +2665,77 @@
       "checkOuts": "Leaving",
       "staying": "Staying tonight",
       "newBookings": "New bookings"
+    },
+    "catalog": {
+      "subtitle": "What kinds of places can be listed, the extra questions each kind asks the host, and the amenities hosts can choose.",
+      "needsApi": "This page works with the Stayverz API. Set STAYVERZ_API_MODE=api to use it.",
+      "categories": "Categories",
+      "categoriesHelp": "Sub-categories inherit their parent's custom fields. Hidden categories stay on existing listings but are not offered to new ones.",
+      "noCategories": "No categories yet.",
+      "addCategory": "Add category",
+      "addSub": "Add sub-category",
+      "addSubTo": "Add a sub-category to {name}",
+      "editCategory": "Edit {name}",
+      "addField": "Add field",
+      "addFieldTo": "Add a field to {name}",
+      "editField": "Edit field {name}",
+      "fieldHelp": "Hosts answer this question when they list a place in this category (and its sub-categories).",
+      "code": "Code",
+      "codeRule": "Lower-case letters, digits and _; 2–40 characters; cannot be changed later.",
+      "nameEn": "Name (English)",
+      "nameBn": "Name (Bangla)",
+      "kindLabel": "Kind",
+      "schedulingLabel": "How it is booked",
+      "defaultPolicy": "Default cancellation policy",
+      "noPolicy": "No default",
+      "icon": "Icon",
+      "iconHelp": "An emoji or an icon name, shown next to the name.",
+      "sort": "Order (smaller first)",
+      "settings": "Settings",
+      "shown": "Shown to hosts and guests",
+      "multiUnit": "Has room types (hotels, resorts)",
+      "fieldKey": "Field key",
+      "fieldType": "Answer type",
+      "labelEn": "Question (English)",
+      "labelBn": "Question (Bangla)",
+      "helpText": "Help text",
+      "options": "Choices",
+      "optionsHelp": "For choice fields: one per line as value | English | Bangla, e.g. sea | Sea view | সমুদ্র দৃশ্য",
+      "required": "Required",
+      "public": "Shown to guests",
+      "listingCount": "{count} listings",
+      "hide": "Hide",
+      "show": "Show",
+      "hideTitle": "Hide {name}?",
+      "showTitle": "Show {name} again?",
+      "hideBody": "Existing listings keep this category; hosts cannot choose it for new listings and guests will not see it in search filters.",
+      "amenities": "Amenities",
+      "amenitiesHelp": "What hosts can tick on their listing. The number shows how many listings have it.",
+      "addAmenity": "Add amenity",
+      "editAmenity": "Edit {name}",
+      "group": "Group",
+      "groupHelp": "Groups in use: {groups}",
+      "saved": "Saved.",
+      "kind": {
+        "home": "Stays",
+        "service": "Services",
+        "experience": "Experiences",
+        "unit": "Room types"
+      },
+      "scheduling": {
+        "nights": "By nights",
+        "single_date": "One date",
+        "multi_date": "Several dates",
+        "time_slots": "Time slots"
+      },
+      "type": {
+        "text": "Text",
+        "number": "Number",
+        "boolean": "Yes / no",
+        "select": "One choice",
+        "multiselect": "Several choices",
+        "date": "Date"
+      }
     }
   },
   "cms": {

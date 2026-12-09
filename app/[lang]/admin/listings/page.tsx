@@ -12,7 +12,7 @@ import { hasPermission } from "@/config/admin-permissions";
 import { CATEGORY_KEYS } from "@/features/admin/components/listing-options";
 import { adminListingsApi, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
-import { dayOf, readListQuery } from "@/lib/admin/format";
+import { dayOf, placeOf, readListQuery } from "@/lib/admin/format";
 import type { ListPageProps } from "@/lib/admin/page";
 import { getI18n } from "@/lib/i18n/server";
 import type { AdminListing } from "@/types/admin";
@@ -42,7 +42,7 @@ async function ListingsPage({ searchParams }: ListPageProps) {
     ...(canModerate ? [{ key: "select", header: t("admin.bulk.select"), control: true, cell: (row: AdminListing) => <RowSelect id={row.id} label={row.title} /> }] : []),
     { key: "title", header: t("admin.listings.listingTitle"), cell: (row) => row.title, sort: "title" },
     { key: "host", header: t("admin.common.host"), cell: (row) => row.hostName, sort: "hostName" },
-    { key: "place", header: t("admin.listings.location"), cell: (row) => `${row.area}, ${row.city}`, desktopOnly: true },
+    { key: "place", header: t("admin.listings.location"), cell: (row) => placeOf(row) || "—", desktopOnly: true },
     { key: "category", header: t("admin.listings.category"), cell: (row) => (CATEGORY_KEYS.some((key) => key === row.category) ? t(`admin.category.${row.category as (typeof CATEGORY_KEYS)[number]}`) : row.category), desktopOnly: true },
     { key: "price", header: t("admin.listings.nightlyPrice"), cell: (row) => format.money(row.nightlyPrice), sort: "nightlyPrice", align: "right" },
     { key: "visibility", header: t("admin.listings.visibility"), cell: (row) => <StatusBadge status={row.visibility} />, desktopOnly: true },

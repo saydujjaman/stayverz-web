@@ -10,7 +10,7 @@ import { AvailabilityCalendar } from "@/features/admin/components/availability-c
 import { ListingForm } from "@/features/admin/components/listing-form";
 import { adminApi, adminListingsApi, getLiveListingDetail, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
-import { dayOf, formatDateTime, todayInDhaka } from "@/lib/admin/format";
+import { dayOf, formatDateTime, placeOf, todayInDhaka } from "@/lib/admin/format";
 import type { DetailPageProps } from "@/lib/admin/page";
 import { firstDayOfMonth, lastDayOfMonth, monthOf } from "@/lib/dates/iso-date";
 import { getI18n } from "@/lib/i18n/server";
@@ -69,7 +69,7 @@ async function ListingPage({ params }: DetailPageProps) {
       <PageHeader
         back={{ href: "/admin/listings", label: t("admin.nav.listings") }}
         title={listing.title}
-        description={`${listing.area}, ${listing.city}`}
+        description={placeOf(listing) || t("admin.listings.noLocation")}
         actions={
           <>
             <StatusBadge status={listing.status} />

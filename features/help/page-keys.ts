@@ -13,6 +13,7 @@ const ADMIN_PAGE_KEYS: [prefix: string, key: string][] = [
   ["/admin/guests", "admin.users"],
   ["/admin/users", "admin.users"],
   ["/admin/listings", "admin.listings"],
+  ["/admin/listing-categories", "admin.listings"],
   ["/admin/calendar", "admin.listings"],
   ["/admin/reservations", "admin.bookings"],
   ["/admin/finance/payouts", "admin.payouts"],

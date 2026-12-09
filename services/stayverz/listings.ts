@@ -66,8 +66,9 @@ function toListing(row: unknown): AdminListing {
     title: str(l.title) || "—",
     hostId: str(host.id),
     hostName: str(host.displayName),
-    city: str(address.city),
-    area: str(address.area ?? address.line),
+    // migrated listings often have only a district or a street line
+    city: str(address.city) || str(address.district),
+    area: str(address.area) || str(address.line ?? address.addressLine),
     category: str(category.nameEn) || str(category.code),
     status: STATUS_FROM_API[status] ?? "draft",
     visibility: status === "published" ? "listed" : "unlisted",
