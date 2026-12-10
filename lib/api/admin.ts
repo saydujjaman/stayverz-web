@@ -7,6 +7,7 @@ import { liveListingDetail, type LiveListingExtras } from "@/services/stayverz/l
 import { catalogView, type CatalogView } from "@/services/stayverz/catalog";
 import { liveBookingDetail, liveBookingsPage, type LiveBooking } from "@/services/stayverz/bookings";
 import { platformSetting, platformSettings } from "@/services/stayverz/settings";
+import { supportCase, supportDesk, type DeskQuery } from "@/services/stayverz/support";
 import { moneyOverview, moneyPayout, moneyPayouts, moneyRefunds, moneyTransaction, moneyTransactions } from "@/services/stayverz/money";
 import type { AdminListing, ListQuery } from "@/types/admin";
 import type { LiveArea } from "@/config/live-areas";
@@ -65,6 +66,12 @@ export const liveMoney = {
   refunds: (query: ListQuery) => (isLive("finance") ? moneyRefunds(query) : null),
   payouts: (query: ListQuery) => (isLive("finance") ? moneyPayouts(query) : null),
   payout: (id: string) => (isLive("finance") ? moneyPayout(id) : null),
+};
+
+/** The support desk on the Stayverz API (web Sprint 8); null with sample data. */
+export const liveSupport = {
+  desk: (query: DeskQuery) => (isLive("support") ? supportDesk(query) : null),
+  case: (id: string) => (isLive("support") ? supportCase(id) : null),
 };
 
 /** The Settings area on the Stayverz API (web Sprint 7); null with sample data. */

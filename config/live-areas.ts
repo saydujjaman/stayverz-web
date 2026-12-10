@@ -11,6 +11,7 @@
  * listing categories and amenities. Web Sprint 5: Reservations (bookings list, a booking's page, cancel, change dates).
  * Web Sprint 6: Finance (overview, every money movement, refunds, host payouts and their approval steps).
  * Web Sprint 7: Settings (every platform setting, its own values per category / host / listing, its history).
+ * Web Sprint 8: the support desk (cases from guests and hosts: answer, notes, hand over, status).
  */
 export const LIVE_AREAS = {
   /** Sign-in, sign-out, session renewal, the signed-in person (GET /v1/me). */
@@ -53,6 +54,13 @@ export const LIVE_AREAS = {
    * Languages and translations stay on sample data until their own sprint; branding has its own page.
    */
   settings: true,
+  /**
+   * Web Sprint 8: support cases — the queue (active, mine, unassigned, overdue …) and one case: answer the member in
+   * the case's conversation (typed or a saved reply), internal notes, take / hand over, status and priority
+   * (GET /v1/admin/support/desk…, POST/PATCH /v1/admin/support/cases/:id…). Conversations, the inbox and
+   * moderation keep their sample-data screens until their own sprint.
+   */
+  support: true,
   // not yet: approvals, content, promos, branding, support, settings …
 } as const;
 

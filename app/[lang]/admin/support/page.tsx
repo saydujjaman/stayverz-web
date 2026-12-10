@@ -1,10 +1,18 @@
+/*
+ * File: app/[lang]/admin/support/page.tsx — support cases (/admin/support).
+ *
+ * Data: with Support live (web Sprint 8) GET /v1/admin/support/desk — tabs Active / Mine / Unassigned / Overdue /
+ * Resolved / Closed with counts, search, priority and category (LiveSupportDesk); with sample data the original
+ * ticket list. Needs support.view.
+ */
 import type { Metadata } from "next";
 import { DataTable, FilterTabs, type Column } from "@/components/admin/data-table";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { NoAccess, PageHeader, StatusBadge } from "@/components/admin/ui";
 import { Badge } from "@/components/admin/badge";
 import { ROLE_LABEL } from "@/config/roles";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, liveSupport } from "@/lib/api/admin";
+import { deskFilters, LiveSupportDesk } from "@/features/admin/components/live-support";
 import { staffWith } from "@/lib/auth/admin";
 import { dayOf, readListQuery } from "@/lib/admin/format";
 import type { ListPageProps } from "@/lib/admin/page";
@@ -23,6 +31,16 @@ async function TicketsPage({ searchParams }: ListPageProps) {
   const { staff, allowed } = await staffWith("support.view");
   if (!allowed) return <NoAccess />;
   const params = await searchParams;
+  // web Sprint 8: with Support live, the Stayverz API's case queue (?view= picks Active / Mine / Unassigned / …)
+  const query = readListQuery(params);
+  const livePage = await liveSupport.desk({
+    ...query,
+    status: undefined,
+    ...deskFilters(typeof params.view === "string" ? params.view : ""),
+    priority: typeof params.priority === "string" ? params.priority : undefined,
+    category: query.type,
+  });
+  if (livePage) return <LiveSupportDesk page={livePage} i18n={await getI18n()} params={params} />;
   const [{ t, format }, page] = await Promise.all([getI18n(), adminApi().support.tickets(readListQuery(params))]);
   const columns: Column<SupportTicket>[] = [
     { key: "subject", header: t("admin.support.subject"), cell: (row) => row.subject },
