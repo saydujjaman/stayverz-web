@@ -61,6 +61,14 @@ export const LIVE_AREAS = {
    * moderation keep their sample-data screens until their own sprint.
    */
   support: true,
+  /**
+   * Web Sprint 9: guest–host conversations (list with names, tabs and guard flags; reading one needs a reason the API
+   * keeps in the audit log; staff can write into it when chat.admin_can_post is on), the Stayverz inbox (SMS,
+   * WhatsApp, Messenger, email, web chat: answer, close / reopen, take over from the assistant or hand back) and
+   * moderation (release or remove held messages, unmute members) (GET/POST /v1/admin/chat-desk/…, /v1/admin/inbox/…,
+   * /v1/admin/chat/moderation|restrictions/…). Guard rules and blocked senders keep their own screens.
+   */
+  conversations: true,
   // not yet: approvals, content, promos, branding, support, settings …
 } as const;
 

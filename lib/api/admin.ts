@@ -8,6 +8,7 @@ import { catalogView, type CatalogView } from "@/services/stayverz/catalog";
 import { liveBookingDetail, liveBookingsPage, type LiveBooking } from "@/services/stayverz/bookings";
 import { platformSetting, platformSettings } from "@/services/stayverz/settings";
 import { supportCase, supportDesk, type DeskQuery } from "@/services/stayverz/support";
+import { chatConversations, chatInbox, chatRestrictions, inboxThread, moderationQueue, type ChatListQuery } from "@/services/stayverz/chat";
 import { moneyOverview, moneyPayout, moneyPayouts, moneyRefunds, moneyTransaction, moneyTransactions } from "@/services/stayverz/money";
 import type { AdminListing, ListQuery } from "@/types/admin";
 import type { LiveArea } from "@/config/live-areas";
@@ -72,6 +73,15 @@ export const liveMoney = {
 export const liveSupport = {
   desk: (query: DeskQuery) => (isLive("support") ? supportDesk(query) : null),
   case: (id: string) => (isLive("support") ? supportCase(id) : null),
+};
+
+/** Conversations, the inbox and moderation on the Stayverz API (web Sprint 9); null with sample data. */
+export const liveChat = {
+  conversations: (query: ChatListQuery) => (isLive("conversations") ? chatConversations(query) : null),
+  inbox: (query: ListQuery & { channel?: string }) => (isLive("conversations") ? chatInbox(query) : null),
+  thread: (id: string) => (isLive("conversations") ? inboxThread(id) : null),
+  moderation: (query: ListQuery) => (isLive("conversations") ? moderationQueue(query) : null),
+  restrictions: () => (isLive("conversations") ? chatRestrictions() : null),
 };
 
 /** The Settings area on the Stayverz API (web Sprint 7); null with sample data. */

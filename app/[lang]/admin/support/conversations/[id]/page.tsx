@@ -1,10 +1,19 @@
+/*
+ * File: app/[lang]/admin/support/conversations/[id]/page.tsx — one guest–host conversation.
+ *
+ * Data: with Conversations live (web Sprint 9) nothing is shown until the staff member gives a reason; then
+ * POST /v1/admin/chat-desk/conversations/:id/open (the API logs the look with the reason) returns the people, the
+ * booking, the messages and the guard log (LiveChatViewer). Reading needs chat.private (API chat.monitor). With sample
+ * data the original viewer with flag / clear / archive.
+ */
 import type { Metadata } from "next";
 import { NoAccess, NotFoundPanel, PageHeader, StatusBadge, TextLink } from "@/components/admin/ui";
 import { hasPermission } from "@/config/admin-permissions";
 import { ActionButton } from "@/components/admin/action-button";
 import { moderateConversationAction } from "@/features/admin/actions";
 import { ConversationViewer } from "@/features/admin/components/support";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, isLiveArea } from "@/lib/api/admin";
+import { LiveChatViewer } from "@/features/admin/components/live-chat-viewer";
 import { staffWith } from "@/lib/auth/admin";
 import type { DetailPageProps } from "@/lib/admin/page";
 import { getI18n } from "@/lib/i18n/server";
@@ -20,6 +29,16 @@ async function ConversationPage({ params }: DetailPageProps) {
   if (!allowed) return <NoAccess />;
   const { id } = await params;
   const { t } = await getI18n();
+  // web Sprint 9: on the Stayverz API the chat stays locked until a reason is given (no names or text before that)
+  if (isLiveArea("conversations")) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return <NotFoundPanel />;
+    return (
+      <>
+        <PageHeader back={{ href: "/admin/support/conversations", label: t("admin.nav.conversations") }} title={t("admin.support.conversation")} description={t("admin.chatDesk.detailHelp")} />
+        <LiveChatViewer conversationId={id} canRead={hasPermission(staff.permissions, "chat.private")} />
+      </>
+    );
+  }
   // Metadata only: message bodies load after the logged access.
   const list = await adminApi().support.conversations({ page: 1, pageSize: 1000 });
   const conversation = list.items.find((item) => item.id === id);

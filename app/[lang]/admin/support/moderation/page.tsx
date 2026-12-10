@@ -1,3 +1,11 @@
+/*
+ * File: app/[lang]/admin/support/moderation/page.tsx — the moderation queue (/admin/support/moderation).
+ *
+ * Data: with Conversations live (web Sprint 9) GET /v1/admin/chat-desk/moderation (messages the guard held: release or
+ * remove) and, on the Muted tab, GET /v1/admin/chat-desk/restrictions (muted or warned members: unmute)
+ * (LiveModeration). With sample data the original list of flagged conversations. Needs support.view; acting needs
+ * support.manage (API chat.moderate).
+ */
 import type { Metadata } from "next";
 import { ActionButton } from "@/components/admin/action-button";
 import { DataTable, FilterTabs, type Column } from "@/components/admin/data-table";
@@ -6,7 +14,8 @@ import { NoAccess, PageHeader, StatusBadge } from "@/components/admin/ui";
 import { hasPermission } from "@/config/admin-permissions";
 import { moderateConversationAction } from "@/features/admin/actions";
 import { LiveUpdates } from "@/features/admin/components/live-updates";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, liveChat } from "@/lib/api/admin";
+import { LiveModeration } from "@/features/admin/components/live-chat";
 import { formatDateTime, readListQuery } from "@/lib/admin/format";
 import type { ListPageProps } from "@/lib/admin/page";
 import { staffWith } from "@/lib/auth/admin";
@@ -25,6 +34,11 @@ async function ModerationPage({ searchParams }: ListPageProps) {
   const { staff, allowed } = await staffWith("support.view");
   if (!allowed) return <NoAccess />;
   const params = await searchParams;
+  // web Sprint 9: with Conversations live, held messages and muted members from the Stayverz API
+  const query = readListQuery(params);
+  const muted = params.view === "muted";
+  const [held, restrictions] = await Promise.all([liveChat.moderation({ page: query.page, pageSize: query.pageSize }), muted ? liveChat.restrictions() : null]);
+  if (held) return <LiveModeration i18n={await getI18n()} params={params} held={held} muted={restrictions} canManage={hasPermission(staff.permissions, "support.manage")} />;
   const [{ t, language }, page] = await Promise.all([getI18n(), adminApi().support.conversations(readListQuery(params, { status: "flagged" }))]);
   const canManage = hasPermission(staff.permissions, "support.manage");
   const columns: Column<ConversationSummary>[] = [

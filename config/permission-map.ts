@@ -82,7 +82,8 @@ export const PERMISSION_MAP: Record<AdminPermission, readonly string[]> = {
   // support
   "support.view": ["inbox.reply", "chat.monitor"],
   "support.manage": ["inbox.reply", "chat.moderate"],
-  "chat.private": ["chat.intercept"],
+  // web Sprint 9: reading a guest–host chat on the API needs chat.monitor (the API logs every look with a reason)
+  "chat.private": ["chat.intercept", "chat.monitor"],
 
   // platform
   "settings.view": ["settings.read"],

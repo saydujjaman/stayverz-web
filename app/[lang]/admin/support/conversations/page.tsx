@@ -1,8 +1,16 @@
+/*
+ * File: app/[lang]/admin/support/conversations/page.tsx — guest–host conversations (/admin/support/conversations).
+ *
+ * Data: with Conversations live (web Sprint 9) GET /v1/admin/chat-desk/conversations — tabs All / Bookings / Inquiries
+ * / Flagged with counts, search by booking code, guest, host or listing; names, message counts and guard flags, never
+ * the text (LiveConversations). With sample data the original list. Needs support.view.
+ */
 import type { Metadata } from "next";
 import { DataTable, FilterTabs, type Column } from "@/components/admin/data-table";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { NoAccess, PageHeader, StatusBadge } from "@/components/admin/ui";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, liveChat } from "@/lib/api/admin";
+import { chatFilters, LiveConversations } from "@/features/admin/components/live-chat";
 import { staffWith } from "@/lib/auth/admin";
 import { dayOf, readListQuery } from "@/lib/admin/format";
 import type { ListPageProps } from "@/lib/admin/page";
@@ -19,6 +27,10 @@ async function ConversationsPage({ searchParams }: ListPageProps) {
   const { allowed } = await staffWith("support.view");
   if (!allowed) return <NoAccess />;
   const params = await searchParams;
+  // web Sprint 9: with Conversations live, the Stayverz API's list (?view= picks All / Bookings / Inquiries / Flagged)
+  const query = readListQuery(params);
+  const live = await liveChat.conversations({ page: query.page, pageSize: query.pageSize, q: query.q, ...chatFilters(typeof params.view === "string" ? params.view : "") });
+  if (live) return <LiveConversations page={live} i18n={await getI18n()} params={params} />;
   const [{ t, format }, page] = await Promise.all([getI18n(), adminApi().support.conversations(readListQuery(params))]);
   const columns: Column<ConversationSummary>[] = [
     { key: "people", header: t("admin.support.participants"), cell: (row) => `${row.hostName} ↔ ${row.guestName}` },
