@@ -145,6 +145,10 @@ const STATUS_TONES: Record<string, BadgeTone> = {
   applied: "success",
   available: "teal",
   in_payout: "teal",
+  // web Sprint 6: payout steps
+  initiated: "warning",
+  recommended: "teal",
+  sent_back: "warning",
 };
 
 export type StatusKey = keyof (typeof en)["admin"]["status"];

@@ -1,6 +1,13 @@
+/*
+ * File: app/[lang]/admin/finance/transactions/[id]/page.tsx — one money movement (/admin/finance/transactions/:id).
+ *
+ * Data: with Finance live (web Sprint 6) GET /v1/admin/finance/transactions/:ref (a payment with its refunds, a
+ * refund with its attempts, a payout); with sample data the original page. Needs finance.view.
+ */
 import type { Metadata } from "next";
 import { DetailList, NoAccess, NotFoundPanel, PageHeader, Panel, StatusBadge, TextLink } from "@/components/admin/ui";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, isLiveArea, liveMoney } from "@/lib/api/admin";
+import { LiveTransaction } from "@/features/admin/components/live-money";
 import { staffWith } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/admin/format";
 import type { DetailPageProps } from "@/lib/admin/page";
@@ -16,6 +23,11 @@ async function TransactionPage({ params }: DetailPageProps) {
   const { allowed } = await staffWith("finance.view");
   if (!allowed) return <NoAccess />;
   const { id } = await params;
+  // web Sprint 6: id is the API's reference, e.g. payment-<uuid>, refund-<uuid>, payout-<uuid>
+  if (isLiveArea("finance")) {
+    const [i18n, live] = await Promise.all([getI18n(), liveMoney.transaction(decodeURIComponent(id))]);
+    return live ? <LiveTransaction item={live} i18n={i18n} /> : <NotFoundPanel />;
+  }
   const [{ t, format, language }, item] = await Promise.all([getI18n(), adminApi().finance.transaction(id)]);
   if (!item) return <NotFoundPanel />;
   const when = formatDateTime(item.createdAt, language.dateLocale, "full");

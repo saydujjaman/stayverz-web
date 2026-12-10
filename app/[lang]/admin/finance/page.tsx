@@ -1,10 +1,18 @@
+/*
+ * File: app/[lang]/admin/finance/page.tsx — the finance overview (/admin/finance).
+ *
+ * Why: one look at money in and out, what Stayverz keeps, what hosts are waiting for and the rates in use.
+ * Data: with Finance live (web Sprint 6) GET /v1/admin/finance/overview, shown by LiveMoneyOverview
+ * (features/admin/components/live-money.tsx); with sample data the original page. Needs finance.view.
+ */
 import type { Metadata } from "next";
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { Delta, MetricCard, MetricGrid, NoAccess, PageHeader, Panel, TextLink } from "@/components/admin/ui";
 import { hasPermission } from "@/config/admin-permissions";
 import { CommissionForm } from "@/features/admin/components/commission-form";
 import { AuditList } from "@/features/admin/components/audit-list";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, liveMoney } from "@/lib/api/admin";
+import { LiveMoneyOverview } from "@/features/admin/components/live-money";
 import { staffWith } from "@/lib/auth/admin";
 import { getI18n } from "@/lib/i18n/server";
 import { monthChange } from "@/lib/admin/month-change";
@@ -20,6 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 async function FinancePage() {
   const { staff, allowed } = await staffWith("finance.view");
   if (!allowed) return <NoAccess />;
+  // web Sprint 6: with Finance live, the Stayverz API's figures
+  const live = await liveMoney.overview();
+  if (live) return <LiveMoneyOverview data={live} i18n={await getI18n()} />;
   const [{ t, format }, finance, activity] = await Promise.all([
     getI18n(),
     adminApi().finance.overview(),

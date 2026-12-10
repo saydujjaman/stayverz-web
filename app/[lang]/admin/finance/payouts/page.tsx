@@ -1,3 +1,10 @@
+/*
+ * File: app/[lang]/admin/finance/payouts/page.tsx — host payouts (/admin/finance/payouts).
+ *
+ * Data: with Finance live (web Sprint 6) GET /v1/admin/finance/payouts by step (initiated → recommended → approved
+ * → paid; sent back; cancelled), with "Run payouts now" (POST /v1/admin/payouts/run); a row opens the payout
+ * (/admin/finance/payouts/:id). With sample data the original list. Needs finance.view.
+ */
 import type { Metadata } from "next";
 import { ActionButton } from "@/components/admin/action-button";
 import { DataTable, FilterTabs, type Column } from "@/components/admin/data-table";
@@ -7,7 +14,8 @@ import { hasPermission } from "@/config/admin-permissions";
 import { setPayoutStatusAction } from "@/features/admin/actions";
 import { sendPayoutForApprovalAction } from "@/features/admin/ops-actions";
 import { ExportButton } from "@/features/admin/components/export-button";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, liveMoney } from "@/lib/api/admin";
+import { LivePayouts } from "@/features/admin/components/live-money";
 import { staffWith } from "@/lib/auth/admin";
 import { readListQuery } from "@/lib/admin/format";
 import type { ListPageProps } from "@/lib/admin/page";
@@ -24,8 +32,12 @@ async function PayoutsPage({ searchParams }: ListPageProps) {
   const { staff, allowed } = await staffWith("finance.view");
   if (!allowed) return <NoAccess />;
   const params = await searchParams;
-  const [{ t, format }, page] = await Promise.all([getI18n(), adminApi().finance.payouts(readListQuery(params))]);
   const canManage = hasPermission(staff.permissions, "finance.manage");
+  // web Sprint 6: payouts from the Stayverz API; the ones in the approval steps first
+  const liveQuery = readListQuery(params, { status: "open" });
+  const livePage = await liveMoney.payouts({ ...liveQuery, status: liveQuery.status === "all" ? undefined : liveQuery.status });
+  if (livePage) return <LivePayouts page={livePage} i18n={await getI18n()} params={{ status: "open", ...params }} canManage={canManage} />;
+  const [{ t, format }, page] = await Promise.all([getI18n(), adminApi().finance.payouts(readListQuery(params))]);
   const canApprove = hasPermission(staff.permissions, "approvals.act");
   // APR-03: a payout is paid only through the approval workflow; the accountant records the reference there.
   const actions = (row: Payout) => (

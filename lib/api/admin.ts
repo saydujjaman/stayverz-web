@@ -6,6 +6,7 @@ import { adminListingsService, adminOpsService, adminReservationsService, adminS
 import { liveListingDetail, type LiveListingExtras } from "@/services/stayverz/listings";
 import { catalogView, type CatalogView } from "@/services/stayverz/catalog";
 import { liveBookingDetail, liveBookingsPage, type LiveBooking } from "@/services/stayverz/bookings";
+import { moneyOverview, moneyPayout, moneyPayouts, moneyRefunds, moneyTransaction, moneyTransactions } from "@/services/stayverz/money";
 import type { AdminListing, ListQuery } from "@/types/admin";
 import type { LiveArea } from "@/config/live-areas";
 import type { AdminOpsService } from "@/services/admin-ops-contract";
@@ -51,6 +52,19 @@ export async function getLiveBookingsPage(query: ListQuery) {
 export async function getLiveBooking(id: string): Promise<LiveBooking | null> {
   return isLive("reservations") ? liveBookingDetail(id) : null;
 }
+
+/**
+ * The Finance area on the Stayverz API (web Sprint 6). Each returns null with sample data, so a page can fall back
+ * to its sample-data version; the detail readers also return null when the item does not exist.
+ */
+export const liveMoney = {
+  overview: () => (isLive("finance") ? moneyOverview() : null),
+  transactions: (query: ListQuery & { kind?: string }) => (isLive("finance") ? moneyTransactions(query) : null),
+  transaction: (ref: string) => (isLive("finance") ? moneyTransaction(ref) : null),
+  refunds: (query: ListQuery) => (isLive("finance") ? moneyRefunds(query) : null),
+  payouts: (query: ListQuery) => (isLive("finance") ? moneyPayouts(query) : null),
+  payout: (id: string) => (isLive("finance") ? moneyPayout(id) : null),
+};
 
 /** Listing categories, custom fields and amenities (Stayverz API only; web Sprint 4). */
 export function getCatalogView(): Promise<CatalogView> {

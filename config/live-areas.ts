@@ -9,6 +9,7 @@
  * Web Sprint 1: sign-in (with two-step), the signed-in person and their permissions, the admin dashboard,
  * and help on every page with guided tours. Web Sprint 2: the Users area. Web Sprint 3: Listings. Web Sprint 4:
  * listing categories and amenities. Web Sprint 5: Reservations (bookings list, a booking's page, cancel, change dates).
+ * Web Sprint 6: Finance (overview, every money movement, refunds, host payouts and their approval steps).
  */
 export const LIVE_AREAS = {
   /** Sign-in, sign-out, session renewal, the signed-in person (GET /v1/me). */
@@ -38,7 +39,14 @@ export const LIVE_AREAS = {
    * yet and is hidden; a member's page gets its bookings tab back.
    */
   reservations: true,
-  // not yet: finance, approvals, content, promos, branding, support, settings …
+  /**
+   * Web Sprint 6: the finance overview, every money movement (payments, refunds, payouts) and its page, refunds that
+   * need a hand (retry, close with a reference) and host payouts with their steps — run, recommend, approve, send
+   * back, pay, cancel (GET /v1/admin/finance/…, POST /v1/admin/refunds|payouts/…). The commission rates are shown
+   * read-only here; they are changed in Settings once that area moves.
+   */
+  finance: true,
+  // not yet: approvals, content, promos, branding, support, settings …
 } as const;
 
 export type LiveArea = keyof typeof LIVE_AREAS;

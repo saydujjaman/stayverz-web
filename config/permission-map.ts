@@ -36,7 +36,7 @@ export const PERMISSION_MAP: Record<AdminPermission, readonly string[]> = {
   "reservations.manage": ["bookings.manage"],
 
   // money — finance.view matches what GET /v1/admin/dashboard needs for its money section
-  "finance.view": ["payments.read", "ledger.read"],
+  "finance.view": ["payments.read", "ledger.read", "payouts.read"],
   "finance.manage": ["payouts.initiate", "payouts.recommend", "payouts.approve", "payouts.pay", "refunds.approve", "payments.reconcile"],
   "finance.commission": ["settings.write"],
   "finance.export": ["reports.read"],
