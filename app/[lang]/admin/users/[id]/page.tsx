@@ -17,7 +17,7 @@ import { EditUserButton } from "@/features/admin/components/user-forms";
 import { setPayoutHoldAction } from "@/features/admin/ops-actions";
 import { dayOf, placeOf, todayInDhaka } from "@/lib/admin/format";
 import type { DetailPageProps } from "@/lib/admin/page";
-import { adminApi, adminListingsApi, adminOpsApi, adminUsersApi, isLiveArea } from "@/lib/api/admin";
+import { adminApi, adminListingsApi, adminOpsApi, adminReservationsApi, adminUsersApi, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { isIsoMonth, monthOf, toIsoMonth } from "@/lib/dates/iso-date";
 import { getI18n } from "@/lib/i18n/server";
@@ -85,7 +85,13 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
   const isGuest = user.role === "guest";
   // with the API every member (host or guest) can have an identity check, so both get the live tabs
   // with Listings live too (web Sprint 3) a host's listings tab comes back
-  const liveTabs: readonly Tab[] = isHost && isLiveArea("listings") ? [...LIVE_TABS, "listings"] : LIVE_TABS;
+  // web Sprint 5: with Reservations live a member's bookings come back (host: on their listings; guest: their trips)
+  const bookingsLive = isLiveArea("reservations");
+  const liveTabs: readonly Tab[] = [
+    ...LIVE_TABS,
+    ...(isHost && isLiveArea("listings") ? (["listings"] as const) : []),
+    ...(bookingsLive ? [isGuest ? ("bookings" as const) : ("reservations" as const)] : []),
+  ];
   const available: readonly Tab[] = (live ? liveTabs : ((isHost ? HOST_TABS : isGuest ? GUEST_TABS : COHOST_TABS) as readonly Tab[])).filter((tab) => {
     const needed = TAB_PERMISSION[tab];
     return !needed || can(needed);
@@ -162,7 +168,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
     switch (tab) {
       case "overview": {
         const [recent, wallet] = await Promise.all([
-          canFn("reservations.view") && !live ? api.reservations.list({ page: 1, pageSize: 5, hostId: id }) : null,
+          canFn("reservations.view") && (!live || bookingsLive) ? adminReservationsApi().list({ page: 1, pageSize: 5, ...(isGuest ? { guestId: id } : { hostId: id }) }) : null,
           isGuest && canFn("referrals.manage") && !live ? adminOpsApi().referrals.wallets({ page: 1, pageSize: 1, role: "guest", q: id }) : null,
         ]);
         const balance = wallet?.items[0] ? Object.values(wallet.items[0].balances).reduce((sum, value) => sum + value, 0) : null;
@@ -172,7 +178,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
               {isHost ? (
                 <>
                   <MetricCard label={t("admin.nav.listings")} value={format.number(user.listingsCount)} href={canFn("listings.view") && !live ? `${base}?tab=listings` : undefined} />
-                  <MetricCard label={t("admin.nav.reservations")} value={format.number(user.bookingsCount)} href={canFn("reservations.view") && !live ? `${base}?tab=reservations` : undefined} />
+                  <MetricCard label={t("admin.nav.reservations")} value={format.number(user.bookingsCount)} href={canFn("reservations.view") && (!live || bookingsLive) ? `${base}?tab=reservations` : undefined} />
                   <MetricCard label={t("admin.users.earnings")} value={format.money(user.earnings)} href={canFn("finance.view") && !live ? `${base}?tab=earnings` : undefined} />
                   {live ? (
                     <MetricCard label={t("admin.users.lastActive")} value={user.lastActiveAt ? format.date(dayOf(user.lastActiveAt), "dayMonth") : "—"} />
@@ -182,7 +188,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
                 </>
               ) : isGuest ? (
                 <>
-                  <MetricCard label={t("admin.users.totalBookings")} value={format.number(user.bookingsCount)} href={canFn("reservations.view") && !live ? `${base}?tab=bookings` : undefined} />
+                  <MetricCard label={t("admin.users.totalBookings")} value={format.number(user.bookingsCount)} href={canFn("reservations.view") && (!live || bookingsLive) ? `${base}?tab=bookings` : undefined} />
                   <MetricCard label={t("admin.users.totalSpent")} value={format.money(user.spent ?? 0)} href={canFn("finance.view") && !live ? `${base}?tab=payments` : undefined} />
                   <MetricCard label={t("admin.users.walletBalance")} value={balance === null ? "—" : format.money(balance)} href={canFn("referrals.manage") && !live ? `${base}?tab=wallet` : undefined} />
                   <MetricCard label={t("admin.users.lastActive")} value={user.lastActiveAt ? format.date(dayOf(user.lastActiveAt), "dayMonth") : "—"} />
@@ -268,7 +274,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
       }
       case "reservations":
       case "bookings": {
-        const bookings = await api.reservations.list({ ...all, hostId: id });
+        const bookings = await adminReservationsApi().list({ ...all, ...(isGuest ? { guestId: id } : { hostId: id }) });
         return (
           <Panel title={t(tab === "bookings" ? "admin.users.tabBookings" : "admin.nav.reservations")} actions={<ButtonLink href={`/admin/reservations?${isGuest ? "guest" : "host"}=${id}`} variant="secondary" size="sm">{t("admin.actions.viewAll")}</ButtonLink>} flush>
             {reservationList(bookings.items, t("admin.users.noBookings"))}
@@ -448,7 +454,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <span className="text-small font-semibold tabular-nums">{format.money(reservation.total)}</span>
-              <StatusBadge status={reservation.status} />
+              <StatusBadge status={reservation.liveStatus ?? reservation.status} />
             </div>
           </li>
         ))}

@@ -16,6 +16,7 @@ import { stayverzAdminLive, stayverzOpsLive } from "./stayverz/admin";
 import { stayverzAuthService } from "./stayverz/auth";
 import { stayverzUsers } from "./stayverz/users";
 import { stayverzListings } from "./stayverz/listings";
+import { stayverzReservations } from "./stayverz/bookings";
 import type { AuthService, HostServices, PlatformService, PreferenceService, SeoService } from "./contracts";
 import type { AdminService, PublicBlogService } from "./admin-contract";
 import { disabledAuthService } from "./disabled-auth";
@@ -100,6 +101,11 @@ export function adminUsersService(): AdminService["users"] {
 /** The Listings area (list, review queue, moderation, calendar): live on its own, like Users. */
 export function adminListingsService(): AdminService["listings"] {
   return isLive("listings") ? stayverzListings : adminService().listings;
+}
+
+/** The Reservations area (bookings list and booking page): live on its own, like Users and Listings (web Sprint 5). */
+export function adminReservationsService(): AdminService["reservations"] {
+  return isLive("reservations") ? stayverzReservations : adminService().reservations;
 }
 
 /** Admin operations (approvals, resolution centre, referrals, providers, reports). Server-side only. */

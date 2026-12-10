@@ -7,7 +7,8 @@
  * With STAYVERZ_API_MODE=mock everything is sample data, as before.
  *
  * Web Sprint 1: sign-in (with two-step), the signed-in person and their permissions, the admin dashboard,
- * and help on every page with guided tours. Web Sprint 2: the Users area. Web Sprint 3: Listings.
+ * and help on every page with guided tours. Web Sprint 2: the Users area. Web Sprint 3: Listings. Web Sprint 4:
+ * listing categories and amenities. Web Sprint 5: Reservations (bookings list, a booking's page, cancel, change dates).
  */
 export const LIVE_AREAS = {
   /** Sign-in, sign-out, session renewal, the signed-in person (GET /v1/me). */
@@ -30,7 +31,14 @@ export const LIVE_AREAS = {
    * listing for a host is not on the API yet and is hidden.
    */
   listings: true,
-  // not yet: reservations, finance, approvals, content, promos, branding, support, settings …
+  /**
+   * Web Sprint 5: the bookings list (search, status groups, dates), a booking's page with payments, refunds, the
+   * host's earning and history, cancelling (for Stayverz, the guest or the host) and changing dates or guests, each
+   * with the API's preview of the money first (GET/POST /v1/admin/bookings…). Booking for a guest is not on the API
+   * yet and is hidden; a member's page gets its bookings tab back.
+   */
+  reservations: true,
+  // not yet: finance, approvals, content, promos, branding, support, settings …
 } as const;
 
 export type LiveArea = keyof typeof LIVE_AREAS;

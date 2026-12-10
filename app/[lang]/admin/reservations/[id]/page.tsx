@@ -1,10 +1,21 @@
+/*
+ * File: app/[lang]/admin/reservations/[id]/page.tsx — one booking (/admin/reservations/:id).
+ *
+ * Why: staff open a booking to see the stay, the people and the money, and to act on it.
+ *
+ * Data: with Reservations live (web Sprint 5) the Stayverz API — GET /v1/admin/bookings/:id, rendered by
+ * features/admin/components/live-booking-page.tsx with change-dates and cancel dialogs that preview the money
+ * first. With sample data the original page (confirm / decline / cancel and the sample payment buttons).
+ * Needs reservations.view; acting needs reservations.manage (API: bookings.read / bookings.manage).
+ */
 import type { Metadata } from "next";
 import { ActionButton } from "@/components/admin/action-button";
 import { DetailList, NoAccess, NotFoundPanel, PageHeader, Panel, StatusBadge, TextLink } from "@/components/admin/ui";
 import { hasPermission } from "@/config/admin-permissions";
 import { setReservationStatusAction } from "@/features/admin/actions";
 import { setReservationPaymentAction } from "@/features/admin/booking-actions";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, getLiveBooking, isLiveArea } from "@/lib/api/admin";
+import { LiveBookingPage } from "@/features/admin/components/live-booking-page";
 import { staffWith } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/admin/format";
 import type { DetailPageProps } from "@/lib/admin/page";
@@ -20,9 +31,13 @@ async function ReservationPage({ params }: DetailPageProps) {
   const { staff, allowed } = await staffWith("reservations.view");
   if (!allowed) return <NoAccess />;
   const { id } = await params;
+  const canManage = hasPermission(staff.permissions, "reservations.manage");
+  if (isLiveArea("reservations")) {
+    const [i18n, booking] = await Promise.all([getI18n(), getLiveBooking(id)]);
+    return booking ? <LiveBookingPage booking={booking} i18n={i18n} canManage={canManage} /> : <NotFoundPanel />;
+  }
   const [{ t, format, language }, item] = await Promise.all([getI18n(), adminApi().reservations.get(id)]);
   if (!item) return <NotFoundPanel />;
-  const canManage = hasPermission(staff.permissions, "reservations.manage");
   const canPay = hasPermission(staff.permissions, "finance.manage");
   const payMoves: ("paid" | "failed" | "refunded")[] = item.paymentStatus === "pending" ? ["paid", "failed"] : item.paymentStatus === "failed" ? ["paid"] : item.paymentStatus === "paid" ? ["refunded"] : [];
   const payLabel = { paid: t("admin.booking.markPaid"), failed: t("admin.booking.markFailed"), refunded: t("admin.booking.markRefunded") };

@@ -1,11 +1,17 @@
+/*
+ * File: app/[lang]/admin/reservations/new/page.tsx — staff book a stay for a guest (/admin/reservations/new).
+ *
+ * Why: a guest calls Stayverz and asks staff to book for them. With sample data the booking wizard works on sample
+ * listings and people; with Reservations live (web Sprint 5) this is not on the API yet and the page says so.
+ */
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { NoAccess, PageHeader } from "@/components/admin/ui";
+import { EmptyState, NoAccess, PageHeader, Panel } from "@/components/admin/ui";
 import type { BookableListing, GuestOption } from "@/features/admin/booking-actions";
 import { GuestBookingWizard } from "@/features/admin/components/guest-booking-wizard";
 import { todayInDhaka } from "@/lib/admin/format";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { getI18n } from "@/lib/i18n/server";
 import { adminPage } from "@/components/admin/admin-page";
@@ -39,6 +45,15 @@ async function NewGuestBookingPage({ searchParams }: Props) {
   const { allowed } = await staffWith("reservations.create");
   if (!allowed) return <NoAccess />;
   const { t } = await getI18n();
+  // web Sprint 5: with bookings on the Stayverz API, booking for a guest is not available yet (it would use sample listings and people)
+  if (isLiveArea("reservations")) {
+    return (
+      <>
+        <PageHeader title={t("admin.booking.bookForGuest")} back={{ href: "/admin/reservations", label: t("admin.nav.reservations") }} />
+        <Panel><EmptyState title={t("admin.bookings.actionLater")} /></Panel>
+      </>
+    );
+  }
   return (
     <>
       <PageHeader title={t("admin.booking.bookForGuest")} description={t("admin.booking.subtitle")} back={{ href: "/admin/reservations", label: t("admin.nav.reservations") }} />

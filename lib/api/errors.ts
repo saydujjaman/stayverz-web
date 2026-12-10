@@ -84,6 +84,7 @@ const LOCAL_CODES: Record<string, MessageKey> = {
   NO_DOCUMENTS: "admin.users.noDocuments",
   LISTING_STATUS_NOT_AVAILABLE: "admin.listings.statusLater",
   LISTING_EDIT_NOT_AVAILABLE: "admin.listings.editLater",
+  BOOKING_ACTION_NOT_AVAILABLE: "admin.bookings.actionLater",
 };
 
 /** A message that is safe to show to the user for any thrown value, in the user's language. */

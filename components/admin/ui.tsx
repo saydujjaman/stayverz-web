@@ -131,6 +131,20 @@ const STATUS_TONES: Record<string, BadgeTone> = {
   cancelled: "danger",
   declined: "danger",
   failed: "danger",
+  // web Sprint 5: the Stayverz API's booking, payment, refund and earning words
+  pending_payment: "warning",
+  on_hold_verification: "warning",
+  in_progress: "teal",
+  review_closed: "success",
+  no_show: "danger",
+  unpaid: "warning",
+  refund_pending: "warning",
+  partly_refunded: "warning",
+  manual_required: "danger",
+  awaiting_payment: "warning",
+  applied: "success",
+  available: "teal",
+  in_payout: "teal",
 };
 
 export type StatusKey = keyof (typeof en)["admin"]["status"];

@@ -2,10 +2,11 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { serverEnv } from "@/config/env";
-import { adminListingsService, adminOpsService, adminService, adminUsersService, isLive, publicBlogService, usesSampleData } from "@/services";
+import { adminListingsService, adminOpsService, adminReservationsService, adminService, adminUsersService, isLive, publicBlogService, usesSampleData } from "@/services";
 import { liveListingDetail, type LiveListingExtras } from "@/services/stayverz/listings";
 import { catalogView, type CatalogView } from "@/services/stayverz/catalog";
-import type { AdminListing } from "@/types/admin";
+import { liveBookingDetail, liveBookingsPage, type LiveBooking } from "@/services/stayverz/bookings";
+import type { AdminListing, ListQuery } from "@/types/admin";
 import type { LiveArea } from "@/config/live-areas";
 import type { AdminOpsService } from "@/services/admin-ops-contract";
 import type { AdminService } from "@/services/admin-contract";
@@ -34,6 +35,21 @@ export function adminListingsApi(): AdminService["listings"] {
 /** A listing with the API's own status, the note to the host and what is missing; null with sample data. */
 export async function getLiveListingDetail(id: string): Promise<(AdminListing & LiveListingExtras) | null> {
   return isLive("listings") ? liveListingDetail(id) : null;
+}
+
+/** The Reservations area: the Stayverz API once config/live-areas.ts lists it (web Sprint 5). */
+export function adminReservationsApi(): AdminService["reservations"] {
+  return adminReservationsService();
+}
+
+/** The live bookings list with the count per API status (null with sample data). */
+export async function getLiveBookingsPage(query: ListQuery) {
+  return isLive("reservations") ? liveBookingsPage(query) : null;
+}
+
+/** One booking as the live booking page shows it; null with sample data or when there is no such booking. */
+export async function getLiveBooking(id: string): Promise<LiveBooking | null> {
+  return isLive("reservations") ? liveBookingDetail(id) : null;
 }
 
 /** Listing categories, custom fields and amenities (Stayverz API only; web Sprint 4). */

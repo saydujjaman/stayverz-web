@@ -250,6 +250,17 @@ export interface AdminReservation {
   specialRequests?: string;
   paymentMethod?: PaymentMethod;
   paymentHistory?: PaymentEvent[];
+  /**
+   * Only from the Stayverz API (web Sprint 5): the API's own booking status (requested, pending_payment,
+   * on_hold_verification, confirmed, in_progress, completed, review_closed, cancelled, declined, expired, no_show)
+   * and payment state (unpaid, paid, refund_pending, refunded, partly_refunded). `status` / `paymentStatus` keep the
+   * console's shorter words for screens that still group by them.
+   */
+  liveStatus?: string;
+  livePayment?: string;
+  listingCity?: string | null;
+  /** A change of dates or guests waits for an answer or a payment. */
+  openChange?: boolean;
 }
 
 export interface PaymentEvent {
