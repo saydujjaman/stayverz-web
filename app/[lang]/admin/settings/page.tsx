@@ -1,3 +1,10 @@
+/*
+ * File: app/[lang]/admin/settings/page.tsx — platform settings (/admin/settings).
+ *
+ * Data: with Settings live (web Sprint 7) GET /v1/admin/settings — every setting by group, searchable, with the
+ * value in effect and the ones staff changed (LiveSettingsList); a setting opens /admin/settings/:key. With sample
+ * data the original sections, languages and translations. Needs settings.view.
+ */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionButton } from "@/components/admin/action-button";
@@ -6,7 +13,8 @@ import { Badge } from "@/components/admin/badge";
 import { hasPermission, type AdminPermission } from "@/config/admin-permissions";
 import { SettingsForm, TranslationRow, type SettingField } from "@/features/admin/components/settings-forms";
 import { setDefaultLanguageAction, setLanguageEnabledAction } from "@/features/admin/actions";
-import { adminApi } from "@/lib/api/admin";
+import { adminApi, liveSettings } from "@/lib/api/admin";
+import { LiveSettingsList } from "@/features/admin/components/live-settings";
 import { staffWith } from "@/lib/auth/admin";
 import type { ListPageProps } from "@/lib/admin/page";
 import { getI18n } from "@/lib/i18n/server";
@@ -97,6 +105,9 @@ async function SettingsPage({ searchParams }: ListPageProps) {
   const { staff, allowed } = await staffWith("settings.view");
   if (!allowed) return <NoAccess />;
   const params = await searchParams;
+  // web Sprint 7: with Settings live, every platform setting from the Stayverz API
+  const live = await liveSettings.list();
+  if (live) return <LiveSettingsList settings={live} i18n={await getI18n()} params={params} />;
   const api = adminApi();
   const [{ t, format }, settings, languages] = await Promise.all([getI18n(), api.settings.get(), api.settings.languages()]);
   const critical = hasPermission(staff.permissions, "settings.critical");

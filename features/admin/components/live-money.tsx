@@ -70,7 +70,7 @@ export function LiveMoneyOverview({ data: o, i18n }: { data: MoneyOverview; i18n
           <Panel title={t("admin.finance.monthlyRevenue")} description={t("admin.money.monthlyHelp")}>
             <RevenueChart data={o.monthly} />
           </Panel>
-          <Panel title={t("admin.finance.commissionTitle")} description={t("admin.money.ratesHelp")}>
+          <Panel title={t("admin.finance.commissionTitle")} description={t("admin.money.ratesHelp")} actions={<TextLink href="/admin/settings?group=billing,booking,payout">{t("admin.money.changeRates")}</TextLink>}>
             <DetailList
               columns={1}
               items={[

@@ -10,6 +10,7 @@
  * and help on every page with guided tours. Web Sprint 2: the Users area. Web Sprint 3: Listings. Web Sprint 4:
  * listing categories and amenities. Web Sprint 5: Reservations (bookings list, a booking's page, cancel, change dates).
  * Web Sprint 6: Finance (overview, every money movement, refunds, host payouts and their approval steps).
+ * Web Sprint 7: Settings (every platform setting, its own values per category / host / listing, its history).
  */
 export const LIVE_AREAS = {
   /** Sign-in, sign-out, session renewal, the signed-in person (GET /v1/me). */
@@ -46,6 +47,12 @@ export const LIVE_AREAS = {
    * read-only here; they are changed in Settings once that area moves.
    */
   finance: true,
+  /**
+   * Web Sprint 7: every platform setting by group with the value in effect, the platform value and who changed it,
+   * values for one category / host / listing, and each setting's history (GET/PUT/DELETE /v1/admin/settings…).
+   * Languages and translations stay on sample data until their own sprint; branding has its own page.
+   */
+  settings: true,
   // not yet: approvals, content, promos, branding, support, settings …
 } as const;
 

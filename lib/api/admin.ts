@@ -6,6 +6,7 @@ import { adminListingsService, adminOpsService, adminReservationsService, adminS
 import { liveListingDetail, type LiveListingExtras } from "@/services/stayverz/listings";
 import { catalogView, type CatalogView } from "@/services/stayverz/catalog";
 import { liveBookingDetail, liveBookingsPage, type LiveBooking } from "@/services/stayverz/bookings";
+import { platformSetting, platformSettings } from "@/services/stayverz/settings";
 import { moneyOverview, moneyPayout, moneyPayouts, moneyRefunds, moneyTransaction, moneyTransactions } from "@/services/stayverz/money";
 import type { AdminListing, ListQuery } from "@/types/admin";
 import type { LiveArea } from "@/config/live-areas";
@@ -64,6 +65,12 @@ export const liveMoney = {
   refunds: (query: ListQuery) => (isLive("finance") ? moneyRefunds(query) : null),
   payouts: (query: ListQuery) => (isLive("finance") ? moneyPayouts(query) : null),
   payout: (id: string) => (isLive("finance") ? moneyPayout(id) : null),
+};
+
+/** The Settings area on the Stayverz API (web Sprint 7); null with sample data. */
+export const liveSettings = {
+  list: () => (isLive("settings") ? platformSettings() : null),
+  one: (key: string) => (isLive("settings") ? platformSetting(key) : null),
 };
 
 /** Listing categories, custom fields and amenities (Stayverz API only; web Sprint 4). */
