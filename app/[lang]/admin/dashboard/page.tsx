@@ -30,7 +30,8 @@ import { addMonths, monthOf } from "@/lib/dates/iso-date";
 import { monthChange } from "@/lib/admin/month-change";
 import type { LiveDashboard, ReservationStatus } from "@/types/admin";
 import { adminPage } from "@/components/admin/admin-page";
-import { LiveDashboardView, type Shortcut } from "@/features/admin/components/live-dashboard";
+import { LiveDashboardView } from "@/features/admin/components/live-dashboard";
+import { addAllowed } from "@/config/add-new";
 import type { ListPageProps } from "@/lib/admin/page";
 import { dashboard as dashboardData, PERIODS, type PeriodKey } from "@/services/stayverz/dashboard";
 
@@ -133,9 +134,8 @@ async function AdminDashboardPage({ searchParams }: ListPageProps) {
     const from = typeof params.from === "string" ? params.from : undefined;
     const to = typeof params.to === "string" ? params.to : undefined;
     const [i18n, data] = await Promise.all([getI18n(), dashboardData({ period, from, to })]);
-    // "Add new": only the shortcuts this person may use
-    const shortcuts: Shortcut[] = SHORTCUTS.filter((s) => can(s.permission)).map((s) => ({ href: s.href, label: i18n.t(s.label), icon: s.icon }));
-    return <LiveDashboardView data={data} i18n={i18n} shortcuts={shortcuts} params={{ from, to }} />;
+    // "Add new": every item, marked with whether this person may use it
+    return <LiveDashboardView data={data} i18n={i18n} addAllowed={addAllowed(can)} params={{ from, to }} />;
   }
   const [{ t, format }, data, ops, sampleLatest] = await Promise.all([
     getI18n(),

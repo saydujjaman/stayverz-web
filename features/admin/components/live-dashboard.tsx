@@ -3,7 +3,7 @@
  *
  * Why: the first screen staff see. It follows the new design:
  *   header        title, the period in words ("Last 30 days · 9 Nov – 8 Dec 2026 · All of Bangladesh"), the period
- *                 switch (7, 30, 90 days, custom dates), Export (CSV) and "Add new" (the shortcuts this person may use)
+ *                 switch (7, 30, 90 days, custom dates), Export (CSV) and "Add new" (Add to Stayverz, web Sprint 16)
  *   six cards     gross booking value, bookings, commission, active listings, new users, cancellations; each with
  *                 the change against the period before (cancellations in percentage points, up is bad)
  *   GBV chart     gross booking value per month for 12 months, this month highlighted, with "this year so far",
@@ -16,8 +16,9 @@
  * Data: services/stayverz/dashboard.ts (GET /v1/admin/dashboard?period=…). No actions here except the CSV export.
  */
 import type { ReactNode } from "react";
-import { AlertTriangle, BadgeCheck, CalendarCheck2, ChevronRight, CircleDollarSign, Clock, FileCheck2, House, LifeBuoy, Plus, Scale, ShieldAlert, Undo2, Users, Wallet, WalletCards, XCircle, Bot, ArrowLeftRight, type LucideIcon } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CalendarCheck2, ChevronRight, CircleDollarSign, Clock, FileCheck2, House, LifeBuoy, Scale, ShieldAlert, Undo2, Users, Wallet, WalletCards, XCircle, Bot, ArrowLeftRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { AddNewButton, type AddItemKey } from "@/features/admin/components/add-new";
 import { DashboardExport } from "@/features/admin/components/dashboard-export";
 import { Badge } from "@/components/admin/badge";
 import { Delta, PageHeader, Panel, TextLink } from "@/components/admin/ui";
@@ -25,13 +26,6 @@ import type { I18n } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { cn } from "@/lib/utils/cn";
 import type { DashboardBooking, DashboardData, Pair, QueueRow } from "@/services/stayverz/dashboard";
-
-/** A shortcut for the "Add new" menu (the page passes the ones this person may use). */
-export interface Shortcut {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-}
 
 /** "Needs your attention": label, icon and how to word the detail line, per API queue. */
 const QUEUE_META: Record<string, { label: MessageKey; icon: LucideIcon }> = {
@@ -66,9 +60,28 @@ function since(iso: string, now: number, t: I18n["t"]): string {
   return t("admin.dash.days", { n: Math.floor(hours / 24) });
 }
 
-export function LiveDashboardView({ data, i18n, shortcuts, params }: { data: DashboardData; i18n: I18n; shortcuts: Shortcut[]; params: { from?: string; to?: string } }) {
+/** A share of a whole, rounded to a whole percent. */
+const share = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
+
+/** One labelled bar ("Stays 82%"), used by "Bookings by type" and "Who cancelled". */
+function Bar({ label, value, whole, tone }: { label: string; value: number; whole: number; tone: string }) {
+  return (
+    <div className="grid gap-1.5">
+      <div className="flex items-center justify-between text-small">
+        <span className="text-ink">{label}</span>
+        <span className="font-semibold tabular-nums text-ink">{share(value, whole)}%</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-surface-subtle" role="img" aria-label={`${label}: ${share(value, whole)}%`}>
+        <div className={cn("h-full rounded-full", tone)} style={{ width: `${share(value, whole)}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function LiveDashboardView({ data, i18n, addAllowed, params }: { data: DashboardData; i18n: I18n; addAllowed: Record<AddItemKey, boolean>; params: { from?: string; to?: string } }) {
   const { t, format, language } = i18n;
-  const now = Date.parse(data.generatedAt) || Date.now();
+  // "how long ago" is measured from when the API made the figures (no clock reads during render)
+  const now = Date.parse(data.generatedAt) || 0;
   const num = (n: number, digits = 0) => new Intl.NumberFormat(language.numberLocale, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n);
   /** Taka in the Bangladeshi way: crore above 1 crore, lakh above 1 lakh, else the full amount. */
   const money = (n: number) => (n >= 10_000_000 ? t("admin.dash.crore", { n: num(n / 10_000_000, 2) }) : n >= 100_000 ? t("admin.dash.lakh", { n: num(n / 100_000, 1) }) : `৳${format.number(Math.round(n))}`);
@@ -146,18 +159,6 @@ export function LiveDashboardView({ data, i18n, shortcuts, params }: { data: Das
   const lakh = (n: number) => num(n / 100_000, 0);
 
   // ── bars for "by type" and "who cancelled" ──
-  const share = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
-  const Bar = ({ label, value, whole, tone }: { label: string; value: number; whole: number; tone: string }) => (
-    <div className="grid gap-1.5">
-      <div className="flex items-center justify-between text-small">
-        <span className="text-ink">{label}</span>
-        <span className="font-semibold tabular-nums text-ink">{share(value, whole)}%</span>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-surface-subtle" role="img" aria-label={`${label}: ${share(value, whole)}%`}>
-        <div className={cn("h-full rounded-full", tone)} style={{ width: `${share(value, whole)}%` }} />
-      </div>
-    </div>
-  );
   const typeTotal = data.byType ? data.byType.stays + data.byType.services : 0;
   const cancelTotal = data.cancelledBy ? data.cancelledBy.guest + data.cancelledBy.host + data.cancelledBy.stayverz : 0;
 
@@ -214,24 +215,8 @@ export function LiveDashboardView({ data, i18n, shortcuts, params }: { data: Das
               </details>
             </nav>
             <DashboardExport data={data} />
-            {shortcuts.length ? (
-              <details className="relative">
-                <summary className="inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-control bg-primary px-3.5 text-small font-semibold text-white hover:bg-primary-strong">
-                  <Plus className="size-4" aria-hidden="true" />
-                  {t("admin.dash.addNew")}
-                </summary>
-                <ul className="absolute right-0 z-20 mt-2 grid w-60 gap-0.5 rounded-card border border-border bg-surface p-1.5 shadow-card">
-                  {shortcuts.map((s) => (
-                    <li key={s.href}>
-                      <Link href={s.href} className="flex items-center gap-2.5 rounded-control px-2.5 py-2 text-small text-ink hover:bg-surface-subtle">
-                        <s.icon className="size-4 text-ink-subtle" aria-hidden="true" />
-                        {s.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ) : null}
+            {/* web Sprint 16: "Add to Stayverz" (every item; those this person may not use say so) */}
+            <AddNewButton allowed={addAllowed} />
           </div>
         }
       />
