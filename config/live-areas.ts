@@ -51,7 +51,7 @@ export const LIVE_AREAS = {
   /**
    * Web Sprint 7: every platform setting by group with the value in effect, the platform value and who changed it,
    * values for one category / host / listing, and each setting's history (GET/PUT/DELETE /v1/admin/settings…).
-   * Languages and translations stay on sample data until their own sprint; branding has its own page.
+   * Languages and translations moved to /admin/settings/languages (web Sprint 11); branding has its own page.
    */
   settings: true,
   /**
@@ -69,6 +69,12 @@ export const LIVE_AREAS = {
    * /v1/admin/chat/moderation|restrictions/…). Guard rules and blocked senders keep their own screens.
    */
   conversations: true,
+  /**
+   * Web Sprint 11: languages and their texts at /admin/settings/languages (progress per language against English,
+   * texts by section and state — missing, translated, placeholder problems — with who changed them; add, change,
+   * switch on / off, make default, remove a language) (GET /v1/admin/i18n-desk/…, PUT /v1/admin/i18n/:lang …).
+   */
+  languages: true,
   // not yet: approvals, content, promos, branding, support, settings …
 } as const;
 

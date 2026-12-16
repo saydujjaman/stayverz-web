@@ -8,6 +8,7 @@ import { catalogView, type CatalogView } from "@/services/stayverz/catalog";
 import { liveBookingDetail, liveBookingsPage, type LiveBooking } from "@/services/stayverz/bookings";
 import { platformSetting, platformSettings } from "@/services/stayverz/settings";
 import { supportCase, supportDesk, type DeskQuery } from "@/services/stayverz/support";
+import { languagesDesk, languageTexts, type TextsQuery } from "@/services/stayverz/languages";
 import { blockedSenders, chatConversations, chatInbox, chatRestrictions, guardEvents, guardRules, inboxThread, moderationQueue, type ChatListQuery, type GuardLogQuery } from "@/services/stayverz/chat";
 import { moneyOverview, moneyPayout, moneyPayouts, moneyRefunds, moneyTransaction, moneyTransactions } from "@/services/stayverz/money";
 import type { AdminListing, ListQuery } from "@/types/admin";
@@ -86,6 +87,12 @@ export const liveChat = {
   guardRules: () => (isLive("conversations") ? guardRules() : null),
   blocks: (query: ListQuery & { kind?: string }) => (isLive("conversations") ? blockedSenders(query) : null),
   guardLog: (query: GuardLogQuery) => (isLive("conversations") ? guardEvents(query) : null),
+};
+
+/** Languages and their texts on the Stayverz API (web Sprint 11); null with sample data. */
+export const liveLanguages = {
+  list: () => (isLive("languages") ? languagesDesk() : null),
+  texts: (code: string, query: TextsQuery) => (isLive("languages") ? languageTexts(code, query) : null),
 };
 
 /** The Settings area on the Stayverz API (web Sprint 7); null with sample data. */

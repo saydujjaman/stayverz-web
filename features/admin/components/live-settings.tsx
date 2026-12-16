@@ -139,7 +139,8 @@ export function LiveSettingsList({ settings, i18n, params }: { settings: Platfor
 
   return (
     <>
-      <PageHeader title={t("admin.settings.title")} description={t("admin.platformSettings.subtitle")} />
+      {/* web Sprint 11: languages and their texts have their own page */}
+      <PageHeader title={t("admin.settings.title")} description={t("admin.platformSettings.subtitle")} actions={<TextLink href="/admin/settings/languages">{t("admin.languages.title")}</TextLink>} />
       <FilterTabs
         pathname="/admin/settings"
         params={params}

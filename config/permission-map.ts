@@ -89,6 +89,8 @@ export const PERMISSION_MAP: Record<AdminPermission, readonly string[]> = {
   "settings.view": ["settings.read"],
   "settings.manage": ["settings.write"],
   "settings.critical": ["settings.write"],
+  // web Sprint 11: the Languages page (Settings → Languages)
+  "languages.manage": ["languages.manage"],
   "admins.manage": ["roles.write"],
   "audit.view": ["audit.read"],
 };

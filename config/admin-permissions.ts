@@ -63,6 +63,8 @@ export const ADMIN_PERMISSIONS = [
   "settings.view",
   "settings.manage",
   "settings.critical",
+  // web Sprint 11: languages and their texts (API languages.manage; content managers have it)
+  "languages.manage",
   "admins.manage",
   "audit.view",
 ] as const;
@@ -190,6 +192,7 @@ export const PERMISSION_ACTION: Record<AdminPermission, PermissionAction> = {
   "settings.view": "view",
   "settings.manage": "edit",
   "settings.critical": "sensitive",
+  "languages.manage": "edit",
   "admins.manage": "sensitive",
   "audit.view": "view",
 };
@@ -227,5 +230,5 @@ export const PERMISSION_GROUPS: { id: "users" | "listings" | "finance" | "operat
   { id: "website", permissions: ["pages.view", "pages.create", "pages.edit", "pages.publish", "pages.unpublish", "pages.restore", "pages.delete", "media.manage"] },
   { id: "marketing", permissions: ["promos.view", "promos.manage", "promos.publish", "promos.placements"] },
   { id: "branding", permissions: ["branding.view", "branding.edit", "branding.upload", "branding.publish", "branding.rollback"] },
-  { id: "platform", permissions: ["dashboard.view", "settings.view", "settings.manage", "settings.critical", "admins.manage", "audit.view"] },
+  { id: "platform", permissions: ["dashboard.view", "settings.view", "settings.manage", "settings.critical", "languages.manage", "admins.manage", "audit.view"] },
 ];
