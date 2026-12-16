@@ -552,7 +552,8 @@
       "mediaLibrary": "মিডিয়া লাইব্রেরি",
       "promoBanners": "প্রোমো ব্যানার",
       "branding": "ব্র্যান্ডিং ও পরিচিতি",
-      "listingCategories": "ক্যাটাগরি ও সুবিধা"
+      "listingCategories": "ক্যাটাগরি ও সুবিধা",
+      "aiAssistants": "এআই সহকারী"
     },
     "permissionGroup": {
       "operations": "অনুমোদন ও অপারেশন",
@@ -671,6 +672,9 @@
       },
       "languages": {
         "manage": "ভাষা ও অনুবাদ পরিচালনা"
+      },
+      "ai": {
+        "manage": "এআই সহকারী সেট আপ করুন"
       }
     },
     "audit": {
@@ -3499,6 +3503,151 @@
       "anySection": "সব অংশ",
       "missingCount": "{count}টি বাকি",
       "noTexts": "কোনো লেখা মেলেনি"
+    },
+    "aiDesk": {
+      "title": "এআই সহকারী",
+      "subtitle": "Stayverz-এর সহকারীরা কীভাবে উত্তর দেবে তা ঠিক করুন: কী চিনবে, কী জানবে আর কখন মানুষের কাছে দেবে।",
+      "sampleNote": "এআই সহকারী লাইভ Stayverz API-তে সেট আপ করা হয়। config/live-areas.ts-এ AI এরিয়া চালু করুন।",
+      "noProvider": "এখনো কোনো এআই প্রোভাইডার সেট আপ করা হয়নি। ইনটেন্ট ও FAQ উত্তর দেবে, কিন্তু মুক্ত উত্তরের জন্য সেটিংস → প্রোভাইডার ক্রেডেনশিয়ালে কী লাগবে।",
+      "name": {
+        "stayverz": "Stayverz সহকারী",
+        "staff": "স্টাফ সহকারী",
+        "help": "হোস্ট সহায়তা সহকারী"
+      },
+      "what": {
+        "stayverz": "Stayverz ইনবক্সে অতিথি ও হোস্টদের উত্তর দেয় (ওয়েব চ্যাট, SMS, WhatsApp, Messenger, ইমেইল)।",
+        "staff": "সাপোর্ট স্টাফকে উত্তর খুঁজতে ও রিপ্লাই লিখতে সাহায্য করে।",
+        "help": "সহায়তা কেন্দ্র থেকে হোস্টদের প্রশ্নের উত্তর দেয়।"
+      },
+      "open": "খুলুন",
+      "on": "চালু",
+      "off": "বন্ধ",
+      "none": "নেই",
+      "failedDocs": "{count}টি ডকুমেন্ট ব্যর্থ",
+      "examplesWaiting": "{count}টি উদাহরণ যাচাই বাকি",
+      "intents": "ইনটেন্ট",
+      "faqs": "FAQ",
+      "documents": "ডকুমেন্ট",
+      "examples": "উদাহরণ",
+      "activeOf": "{total}টির মধ্যে {active}টি চালু",
+      "noDocuments": "শেখার মতো কিছু এখনো নেই",
+      "trained": "পুরো প্রশিক্ষিত",
+      "training": "প্রশিক্ষণ: {total}টির মধ্যে {done}টি অংশ",
+      "tab": {
+        "overview": "সারসংক্ষেপ",
+        "try": "চেষ্টা করুন"
+      },
+      "switches": "সুইচ",
+      "switchesHelp": "এই সহকারী উত্তর দিতে দুটোই চালু থাকতে হবে। সেটিংসে পরিবর্তন করুন।",
+      "switchAll": "পুরো প্ল্যাটফর্মে এআই",
+      "switchThis": "এই সহকারী",
+      "change": "সেটিংসে পরিবর্তন করুন",
+      "provider": "এআই প্রোভাইডার (ক্রমানুসারে)",
+      "usageTitle": "গত ৩০ দিন",
+      "usageHelp": "{from} থেকে {to}",
+      "calls": "এআই কল",
+      "failedCalls": "ব্যর্থ কল",
+      "tokens": "টোকেন",
+      "tokensValue": "{input} ইন · {output} আউট",
+      "knowledge": "যা জানে",
+      "knowledgeHelp": "প্রথমে ইনটেন্ট, তারপর FAQ, তারপর এআই-এর মাধ্যমে ডকুমেন্ট ও উদাহরণ।",
+      "search": "ডকুমেন্ট খোঁজা",
+      "searchHelp": "সহকারী কীভাবে ডকুমেন্টের সঠিক অংশ খুঁজে পায়।",
+      "searchMode": "খোঁজা",
+      "model": "এমবেডিং মডেল",
+      "searchModeValue": {
+        "pgvector": "ডেটাবেস (pgvector)",
+        "in_app": "অ্যাপের ভেতরে"
+      },
+      "intentsHelp": "উদাহরণ বাক্য থেকে সহকারী যে প্রশ্ন চেনে, নির্দিষ্ট উত্তর বা মানুষের কাছে হস্তান্তরসহ।",
+      "addIntent": "ইনটেন্ট যোগ করুন",
+      "editIntent": "“{name}” পরিবর্তন করুন",
+      "intentName": "নাম",
+      "code": "কোড",
+      "codeHelp": "ছোট হাতের অক্ষর, সংখ্যা ও _ (যেমন check_in_time)।",
+      "phrases": "উদাহরণ বাক্য",
+      "phrasesHelp": "প্রতি লাইনে একটি: মানুষ কীভাবে জিজ্ঞেস করে।",
+      "phraseCount": "{count}টি বাক্য",
+      "response": "উত্তর (ইংরেজি)",
+      "responseBn": "উত্তর (বাংলা)",
+      "then": "তারপর",
+      "action": {
+        "reply": "উত্তর দিন",
+        "handover": "মানুষের কাছে দিন"
+      },
+      "edit": "পরিবর্তন",
+      "delete": "মুছুন",
+      "remove": "সরান",
+      "switchOn": "চালু করুন",
+      "switchOff": "বন্ধ করুন",
+      "switchOnTitle": "“{name}” চালু করবেন?",
+      "switchOffTitle": "“{name}” বন্ধ করবেন?",
+      "deleteTitle": "“{name}” মুছবেন?",
+      "saved": "সংরক্ষিত",
+      "deleted": "সরানো হয়েছে",
+      "noIntents": "এখনো কোনো ইনটেন্ট নেই",
+      "faqsHelp": "প্রশ্ন ও উত্তর যা সহকারী হুবহু ব্যবহার করতে পারে।",
+      "addFaq": "FAQ যোগ করুন",
+      "editFaq": "FAQ পরিবর্তন করুন",
+      "deleteFaqTitle": "এই FAQ মুছবেন?",
+      "question": "প্রশ্ন",
+      "answer": "উত্তর",
+      "noFaqs": "এখনো কোনো FAQ নেই",
+      "documentsHelp": "নীতিমালা, ম্যানুয়াল ও গাইড যা থেকে সহকারী শেখে। প্রতিটি অংশে ভাগ করে প্রশিক্ষণ দেওয়া হয়।",
+      "addText": "লেখা যোগ করুন",
+      "addTextHelp": "সহকারী যে লেখা থেকে শিখবে তা পেস্ট করুন বা লিখুন।",
+      "docTitle": "শিরোনাম",
+      "docText": "লেখা",
+      "uploadFiles": "ফাইল আপলোড",
+      "uploadTypesAll": "সর্বোচ্চ ৫টি ফাইল, প্রতিটি ১০ MB: txt, md, csv, html, pdf, docx",
+      "uploadTypesText": "সর্বোচ্চ ৫টি ফাইল, প্রতিটি ১০ MB: txt, md, csv, html",
+      "uploaded": "{count}টি ডকুমেন্ট যোগ হয়েছে",
+      "fromHelp": "সহায়তা কেন্দ্র থেকে",
+      "typed": "লেখা টেক্সট",
+      "chars": "{count} অক্ষর",
+      "trainingCol": "প্রশিক্ষণ",
+      "parts": "{total}টির মধ্যে {done}টি অংশ",
+      "added": "যোগ করা",
+      "docStatus": {
+        "pending": "অপেক্ষমাণ",
+        "ready": "প্রশিক্ষিত",
+        "failed": "ব্যর্থ"
+      },
+      "helpManaged": "সহায়তা নিবন্ধের সাথে পরিবর্তন হয়",
+      "removeDocTitle": "“{name}” সরাবেন?",
+      "examplesHelp": "উদাহরণ কথোপকথন যার ধরন সহকারী অনুসরণ করে। ভালোগুলো অনুমোদন করুন, বাকিগুলো বাতিল করুন।",
+      "addExample": "উদাহরণ যোগ করুন",
+      "from": "উৎস",
+      "noExamples": "কোনো উদাহরণ নেই",
+      "exampleSource": {
+        "auto": "চ্যাট থেকে প্রস্তাবিত",
+        "manual": "স্টাফ যোগ করেছে",
+        "host": "হোস্ট থেকে",
+        "staff": "স্টাফ থেকে"
+      },
+      "exampleStatus": {
+        "pending": "যাচাই বাকি",
+        "approved": "অনুমোদিত",
+        "rejected": "বাতিল"
+      },
+      "approve": "অনুমোদন",
+      "reject": "বাতিল",
+      "approveTitle": "এই উদাহরণ অনুমোদন করবেন?",
+      "rejectTitle": "এই উদাহরণ বাতিল করবেন?",
+      "removeExampleTitle": "এই উদাহরণ সরাবেন?",
+      "tryTitle": "সহকারীকে চেষ্টা করুন",
+      "tryHelp": "অতিথি বা হোস্ট যা জিজ্ঞেস করবে তা জিজ্ঞেস করুন। কাউকে কিছু পাঠানো হয় না।",
+      "tryPlaceholder": "একটি প্রশ্ন লিখুন…",
+      "tryReset": "আবার শুরু",
+      "send": "পাঠান",
+      "source": {
+        "intent": "ইনটেন্ট থেকে উত্তর",
+        "faq": "FAQ থেকে উত্তর",
+        "example": "উদাহরণ থেকে উত্তর",
+        "ai": "এআই-এর উত্তর",
+        "handover": "মানুষের কাছে হস্তান্তর",
+        "document": "ডকুমেন্ট থেকে উত্তর"
+      }
     }
   },
   "cms": {

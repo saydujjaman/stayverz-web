@@ -75,6 +75,13 @@ export const LIVE_AREAS = {
    * switch on / off, make default, remove a language) (GET /v1/admin/i18n-desk/…, PUT /v1/admin/i18n/:lang …).
    */
   languages: true,
+  /**
+   * Web Sprint 13: the AI assistants page at /admin/ai — the Stayverz assistant (guests and hosts in the inbox),
+   * the staff assistant and the host help assistant: on / off, intents, FAQs, documents to learn from (typed or
+   * uploaded, with training state), example conversations to approve, and a test chat
+   * (GET/POST /v1/admin/ai-desk/…, /v1/admin/ai[/staff|/help]/intents|faqs|documents, /v1/admin/ai/examples).
+   */
+  ai: true,
   // not yet: approvals, content, promos, branding, support, settings …
 } as const;
 

@@ -560,7 +560,8 @@
       "mediaLibrary": "Media library",
       "promoBanners": "Promo Banners",
       "branding": "Branding & Identity",
-      "listingCategories": "Categories & amenities"
+      "listingCategories": "Categories & amenities",
+      "aiAssistants": "AI assistants"
     },
     "actions": {
       "add": "Add",
@@ -871,6 +872,9 @@
       },
       "languages": {
         "manage": "Manage languages and translations"
+      },
+      "ai": {
+        "manage": "Set up the AI assistants"
       }
     },
     "overview": {
@@ -3499,6 +3503,151 @@
       "anySection": "Every section",
       "missingCount": "{count} missing",
       "noTexts": "No texts match"
+    },
+    "aiDesk": {
+      "title": "AI assistants",
+      "subtitle": "Set up how Stayverz's assistants answer: what they recognise, what they know and when they hand over to a person.",
+      "sampleNote": "AI assistants are set up on the live Stayverz API. Switch the AI area on in config/live-areas.ts.",
+      "noProvider": "No AI provider is set up yet. Intents and FAQs still answer, but free-text answers need a provider key in Settings → Provider credentials.",
+      "name": {
+        "stayverz": "Stayverz assistant",
+        "staff": "Staff assistant",
+        "help": "Host help assistant"
+      },
+      "what": {
+        "stayverz": "Answers guests and hosts in the Stayverz inbox (web chat, SMS, WhatsApp, Messenger, email).",
+        "staff": "Helps support staff find answers and draft replies.",
+        "help": "Answers hosts' questions from the help centre."
+      },
+      "open": "Open",
+      "on": "On",
+      "off": "Off",
+      "none": "None",
+      "failedDocs": "{count} documents failed",
+      "examplesWaiting": "{count} examples to review",
+      "intents": "Intents",
+      "faqs": "FAQs",
+      "documents": "Documents",
+      "examples": "Examples",
+      "activeOf": "{active} on of {total}",
+      "noDocuments": "Nothing to learn from yet",
+      "trained": "Fully trained",
+      "training": "Training: {done} of {total} parts",
+      "tab": {
+        "overview": "Overview",
+        "try": "Try it"
+      },
+      "switches": "Switches",
+      "switchesHelp": "Both must be on for this assistant to answer. Change them in Settings.",
+      "switchAll": "AI for the whole platform",
+      "switchThis": "This assistant",
+      "change": "Change in Settings",
+      "provider": "AI providers (in order)",
+      "usageTitle": "Last 30 days",
+      "usageHelp": "From {from} to {to}",
+      "calls": "AI calls",
+      "failedCalls": "Failed calls",
+      "tokens": "Tokens",
+      "tokensValue": "{input} in · {output} out",
+      "knowledge": "What it knows",
+      "knowledgeHelp": "Intents answer first, then FAQs, then documents and examples through the AI.",
+      "search": "Document search",
+      "searchHelp": "How the assistant finds the right part of a document.",
+      "searchMode": "Search",
+      "model": "Embedding model",
+      "searchModeValue": {
+        "pgvector": "Database (pgvector)",
+        "in_app": "In the app"
+      },
+      "intentsHelp": "Questions the assistant recognises from example phrases, with a fixed answer or a hand-over to a person.",
+      "addIntent": "Add intent",
+      "editIntent": "Change “{name}”",
+      "intentName": "Name",
+      "code": "Code",
+      "codeHelp": "Lower-case letters, numbers and _ (for example check_in_time).",
+      "phrases": "Example phrases",
+      "phrasesHelp": "One per line: how people ask it.",
+      "phraseCount": "{count} phrases",
+      "response": "Answer (English)",
+      "responseBn": "Answer (Bangla)",
+      "then": "Then",
+      "action": {
+        "reply": "Reply",
+        "handover": "Hand over to a person"
+      },
+      "edit": "Change",
+      "delete": "Delete",
+      "remove": "Remove",
+      "switchOn": "Switch on",
+      "switchOff": "Switch off",
+      "switchOnTitle": "Switch on “{name}”?",
+      "switchOffTitle": "Switch off “{name}”?",
+      "deleteTitle": "Delete “{name}”?",
+      "saved": "Saved",
+      "deleted": "Removed",
+      "noIntents": "No intents yet",
+      "faqsHelp": "Questions and answers the assistant can use word for word.",
+      "addFaq": "Add FAQ",
+      "editFaq": "Change FAQ",
+      "deleteFaqTitle": "Delete this FAQ?",
+      "question": "Question",
+      "answer": "Answer",
+      "noFaqs": "No FAQs yet",
+      "documentsHelp": "Policies, manuals and guides the assistant learns from. Each is split into parts and trained.",
+      "addText": "Add text",
+      "addTextHelp": "Paste or type the text the assistant should learn from.",
+      "docTitle": "Title",
+      "docText": "Text",
+      "uploadFiles": "Upload files",
+      "uploadTypesAll": "Up to 5 files, 10 MB each: txt, md, csv, html, pdf, docx",
+      "uploadTypesText": "Up to 5 files, 10 MB each: txt, md, csv, html",
+      "uploaded": "{count} documents added",
+      "fromHelp": "From the help centre",
+      "typed": "Typed text",
+      "chars": "{count} characters",
+      "trainingCol": "Training",
+      "parts": "{done} of {total} parts",
+      "added": "Added",
+      "docStatus": {
+        "pending": "Waiting",
+        "ready": "Trained",
+        "failed": "Failed"
+      },
+      "helpManaged": "Changes with its help article",
+      "removeDocTitle": "Remove “{name}”?",
+      "examplesHelp": "Example conversations the assistant copies the style of. Approve good ones, reject the rest.",
+      "addExample": "Add example",
+      "from": "From",
+      "noExamples": "No examples",
+      "exampleSource": {
+        "auto": "Suggested from a chat",
+        "manual": "Added by staff",
+        "host": "From a host",
+        "staff": "From staff"
+      },
+      "exampleStatus": {
+        "pending": "To review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveTitle": "Approve this example?",
+      "rejectTitle": "Reject this example?",
+      "removeExampleTitle": "Remove this example?",
+      "tryTitle": "Try the assistant",
+      "tryHelp": "Ask what a guest or host would ask. Nothing is sent to anyone.",
+      "tryPlaceholder": "Type a question…",
+      "tryReset": "Start again",
+      "send": "Send",
+      "source": {
+        "intent": "Answered by an intent",
+        "faq": "Answered from an FAQ",
+        "example": "Answered from an example",
+        "ai": "Answered by the AI",
+        "handover": "Handed over to a person",
+        "document": "Answered from documents"
+      }
     }
   },
   "cms": {

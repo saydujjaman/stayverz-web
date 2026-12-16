@@ -1,4 +1,4 @@
-import { Activity, BadgePercent, BarChart3, CalendarCheck2, CalendarRange, CheckCheck, FileClock, FileText, FolderTree, GalleryHorizontal, Gauge, Gift, Handshake, House, Images, LifeBuoy, Megaphone, MessageCircle, MessagesSquare, Newspaper, Palette, ReceiptText, Scale, Settings, ShieldAlert, ShieldCheck, SlidersHorizontal, Undo2, UserRound, Users, Wallet, WalletCards, type LucideIcon } from "lucide-react";
+import { Activity, BadgePercent, Bot, BarChart3, CalendarCheck2, CalendarRange, CheckCheck, FileClock, FileText, FolderTree, GalleryHorizontal, Gauge, Gift, Handshake, House, Images, LifeBuoy, Megaphone, MessageCircle, MessagesSquare, Newspaper, Palette, ReceiptText, Scale, Settings, ShieldAlert, ShieldCheck, SlidersHorizontal, Undo2, UserRound, Users, Wallet, WalletCards, type LucideIcon } from "lucide-react";
 import type { AdminPermission } from "@/config/admin-permissions";
 import type { MessageKey } from "@/lib/i18n/translate";
 
@@ -73,6 +73,7 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
       { href: "/admin/support/chat", label: "admin.nav.chat", icon: MessageCircle, permission: "support.view" },
       { href: "/admin/support/conversations", label: "admin.nav.conversations", icon: MessagesSquare, permission: "support.view" },
       { href: "/admin/support/moderation", label: "admin.nav.moderation", icon: ShieldAlert, permission: "support.view" },
+      { href: "/admin/ai", label: "admin.nav.aiAssistants", icon: Bot, permission: "ai.manage" },
       { href: "/admin/resolution", label: "admin.nav.resolution", icon: Scale, permission: "resolution.manage" },
     ],
   },

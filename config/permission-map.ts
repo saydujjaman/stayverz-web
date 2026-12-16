@@ -91,6 +91,8 @@ export const PERMISSION_MAP: Record<AdminPermission, readonly string[]> = {
   "settings.critical": ["settings.write"],
   // web Sprint 11: the Languages page (Settings → Languages)
   "languages.manage": ["languages.manage"],
+  // web Sprint 13: the AI assistants page (/admin/ai)
+  "ai.manage": ["ai.manage"],
   "admins.manage": ["roles.write"],
   "audit.view": ["audit.read"],
 };

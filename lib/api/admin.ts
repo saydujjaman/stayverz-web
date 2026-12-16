@@ -9,6 +9,7 @@ import { liveBookingDetail, liveBookingsPage, type LiveBooking } from "@/service
 import { platformSetting, platformSettings } from "@/services/stayverz/settings";
 import { supportCase, supportDesk, type DeskQuery } from "@/services/stayverz/support";
 import { languagesDesk, languageTexts, type TextsQuery } from "@/services/stayverz/languages";
+import { aiAssistant, aiDocuments, aiExamples, aiFaqs, aiIntents, aiOverview, type AssistantKey } from "@/services/stayverz/ai";
 import { blockedSenders, chatConversations, chatInbox, chatRestrictions, guardEvents, guardRules, inboxThread, moderationQueue, type ChatListQuery, type GuardLogQuery } from "@/services/stayverz/chat";
 import { moneyOverview, moneyPayout, moneyPayouts, moneyRefunds, moneyTransaction, moneyTransactions } from "@/services/stayverz/money";
 import type { AdminListing, ListQuery } from "@/types/admin";
@@ -93,6 +94,16 @@ export const liveChat = {
 export const liveLanguages = {
   list: () => (isLive("languages") ? languagesDesk() : null),
   texts: (code: string, query: TextsQuery) => (isLive("languages") ? languageTexts(code, query) : null),
+};
+
+/** The AI assistants on the Stayverz API (web Sprint 13); null with sample data. */
+export const liveAi = {
+  overview: () => (isLive("ai") ? aiOverview() : null),
+  assistant: (key: AssistantKey) => (isLive("ai") ? aiAssistant(key) : null),
+  intents: (key: AssistantKey) => (isLive("ai") ? aiIntents(key) : null),
+  faqs: (key: AssistantKey) => (isLive("ai") ? aiFaqs(key) : null),
+  documents: (key: AssistantKey) => (isLive("ai") ? aiDocuments(key) : null),
+  examples: (query: { status?: string; page: number; pageSize: number }) => (isLive("ai") ? aiExamples(query) : null),
 };
 
 /** The Settings area on the Stayverz API (web Sprint 7); null with sample data. */
