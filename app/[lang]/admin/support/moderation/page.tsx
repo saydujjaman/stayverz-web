@@ -2,8 +2,10 @@
  * File: app/[lang]/admin/support/moderation/page.tsx — the moderation queue (/admin/support/moderation).
  *
  * Data: with Conversations live (web Sprint 9) GET /v1/admin/chat-desk/moderation (messages the guard held: release or
- * remove) and, on the Muted tab, GET /v1/admin/chat-desk/restrictions (muted or warned members: unmute)
- * (LiveModeration). With sample data the original list of flagged conversations. Needs support.view; acting needs
+ * remove) and, on the Muted tab, GET /v1/admin/chat-desk/restrictions (muted or warned members: unmute, block)
+ * (LiveModeration). Web Sprint 10 adds the tabs Rules (GET /v1/admin/chat-desk/guard-rules), Blocked
+ * (GET /v1/admin/chat-desk/blocked-senders) and Log (GET /v1/admin/chat-desk/guard-events); only the open tab's data
+ * is fetched (the held counts are always fetched for the tab numbers). With sample data the original list of flagged conversations. Needs support.view; acting needs
  * support.manage (API chat.moderate).
  */
 import type { Metadata } from "next";
@@ -15,7 +17,7 @@ import { hasPermission } from "@/config/admin-permissions";
 import { moderateConversationAction } from "@/features/admin/actions";
 import { LiveUpdates } from "@/features/admin/components/live-updates";
 import { adminApi, liveChat } from "@/lib/api/admin";
-import { LiveModeration } from "@/features/admin/components/live-chat";
+import { LiveModeration, moderationView } from "@/features/admin/components/live-chat";
 import { formatDateTime, readListQuery } from "@/lib/admin/format";
 import type { ListPageProps } from "@/lib/admin/page";
 import { staffWith } from "@/lib/auth/admin";
@@ -36,9 +38,17 @@ async function ModerationPage({ searchParams }: ListPageProps) {
   const params = await searchParams;
   // web Sprint 9: with Conversations live, held messages and muted members from the Stayverz API
   const query = readListQuery(params);
-  const muted = params.view === "muted";
-  const [held, restrictions] = await Promise.all([liveChat.moderation({ page: query.page, pageSize: query.pageSize }), muted ? liveChat.restrictions() : null]);
-  if (held) return <LiveModeration i18n={await getI18n()} params={params} held={held} muted={restrictions} canManage={hasPermission(staff.permissions, "support.manage")} />;
+  const view = moderationView(typeof params.view === "string" ? params.view : "");
+  const filter = (name: string) => (typeof params[name] === "string" ? (params[name] as string) : undefined);
+  const [held, restrictions, rules, blocks, log] = await Promise.all([
+    // the held list pages only on its own tab; elsewhere it gives the tab counts
+    liveChat.moderation({ page: view === "" ? query.page : 1, pageSize: view === "" ? query.pageSize : 1 }),
+    view === "muted" ? liveChat.restrictions() : null,
+    view === "rules" ? liveChat.guardRules() : null,
+    view === "blocked" ? liveChat.blocks({ page: query.page, pageSize: query.pageSize, q: query.q, kind: filter("kind") }) : null,
+    view === "log" ? liveChat.guardLog({ page: query.page, pageSize: query.pageSize, q: query.q, kind: filter("kind"), action: filter("action") }) : null,
+  ]);
+  if (held) return <LiveModeration i18n={await getI18n()} params={params} held={held} muted={restrictions} rules={rules} blocks={blocks} log={log} canManage={hasPermission(staff.permissions, "support.manage")} />;
   const [{ t, language }, page] = await Promise.all([getI18n(), adminApi().support.conversations(readListQuery(params, { status: "flagged" }))]);
   const canManage = hasPermission(staff.permissions, "support.manage");
   const columns: Column<ConversationSummary>[] = [

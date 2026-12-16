@@ -9,8 +9,16 @@
  *   LiveInbox          /admin/support/chat — the Stayverz inbox (SMS, WhatsApp, Messenger, email, web chat): tabs
  *                      Open / Waiting / Closed / All, a channel filter, and the picked thread (?thread=) with reply,
  *                      close / reopen and take over from the assistant / hand back.
- *   LiveModeration     /admin/support/moderation — messages the guard held (release or remove) and muted or warned
- *                      members (unmute), with names, strikes and where each message was written.
+ *   LiveModeration     /admin/support/moderation — tabs:
+ *                        Held       messages the guard held (release or remove), with sender, strikes and where
+ *                        Muted      muted or warned members (unmute, or block from every chat)
+ *                        Rules      (web Sprint 10) the guard's rules: what each catches, block or mask, on / off,
+ *                                   how often it fired in 30 days; add, change, switch, delete; try a message;
+ *                                   the guard's settings with links to change them
+ *                        Blocked    (web Sprint 10) members, phones, emails and web visitors blocked from every chat;
+ *                                   search, kind filter; block, unblock
+ *                        Log        (web Sprint 10) everything the guard did, with member, message excerpt, rules,
+ *                                   reviewer; search, kind and action filters
  *
  * Data: services/stayverz/chat.ts. Actions: features/admin/chat-live-actions.ts.
  */
@@ -20,12 +28,26 @@ import { DataTable, FilterTabs, type Column } from "@/components/admin/data-tabl
 import { FormDialog } from "@/components/admin/form-dialog";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { EmptyState, PageHeader, Panel, StatusBadge, TextLink } from "@/components/admin/ui";
-import { heldAction, inboxReplyAction, inboxStepAction, unmuteAction } from "@/features/admin/chat-live-actions";
+import {
+  addRuleAction,
+  blockAction,
+  blockMemberAction,
+  deleteRuleAction,
+  editRuleAction,
+  heldAction,
+  inboxReplyAction,
+  inboxStepAction,
+  ruleOnOffAction,
+  unblockAction,
+  unmuteAction,
+} from "@/features/admin/chat-live-actions";
+import { GuardTester } from "@/features/admin/components/guard-tester";
+import { settingSlug } from "@/features/admin/setting-values";
 import { formatDateTime } from "@/lib/admin/format";
 import type { I18n } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { cn } from "@/lib/utils/cn";
-import type { ChatRow, HeldMessage, InboxMessage, InboxRow, Restriction } from "@/services/stayverz/chat";
+import type { BlockRow, ChatRow, GuardLogRow, GuardRuleRow, HeldMessage, InboxMessage, InboxRow, Restriction } from "@/services/stayverz/chat";
 import type { Page } from "@/types/admin";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -213,26 +235,63 @@ export function LiveInbox({
 
 // ───────────────────────── moderation ─────────────────────────
 
+/** The tabs of the Moderation page; anything else is the Held tab. */
+export type ModerationView = "" | "muted" | "rules" | "blocked" | "log";
+export function moderationView(value: string): ModerationView {
+  return value === "muted" || value === "rules" || value === "blocked" || value === "log" ? value : "";
+}
+
+const BLOCK_KINDS = ["user", "phone", "email", "visitor"] as const;
+const LOG_KINDS = ["contact", "spam", "rate", "mute", "blocked", "report"] as const;
+const LOG_ACTIONS = ["blocked", "masked", "held", "released", "removed", "dropped", "muted", "unmuted"] as const;
+
+/** A setting value as text: on / off, or the value itself. */
+function settingText(value: unknown, t: I18n["t"]): string {
+  if (value === true) return t("admin.guardDesk.on");
+  if (value === false) return t("admin.guardDesk.off");
+  if (value === null || value === undefined || value === "") return "—";
+  return String(value);
+}
+
 export function LiveModeration({
   i18n,
   params,
   held,
   muted,
+  rules,
+  blocks,
+  log,
   canManage,
 }: {
   i18n: I18n;
   params: Params;
   held: (Page<HeldMessage> & { counts: Record<string, number> }) | null;
   muted: { items: Restriction[]; counts: Record<string, number> } | null;
+  rules: { items: GuardRuleRow[]; settings: { key: string; value: unknown }[] } | null;
+  blocks: (Page<BlockRow> & { counts: Record<string, number> }) | null;
+  log: (Page<GuardLogRow> & { counts: Record<string, number> }) | null;
   canManage: boolean;
 }) {
-  const { t } = i18n;
+  const { t, format } = i18n;
   const { when, word } = words(i18n);
-  const view = param(params, "view") === "muted" ? "muted" : "";
+  const view = moderationView(param(params, "view"));
   const counts = held?.counts ?? {};
   const views = [
     { value: "", label: t("admin.chatDesk.heldTab"), count: counts.held ?? 0 },
-    { value: "muted", label: t("admin.chatDesk.mutedTab"), count: (muted?.counts.muted ?? counts.muted ?? 0) + (muted?.counts.warned ?? 0) },
+    { value: "muted", label: t("admin.chatDesk.mutedTab"), count: (counts.muted ?? 0) + (counts.warned ?? 0) },
+    { value: "rules", label: t("admin.guardDesk.rulesTab") },
+    { value: "blocked", label: t("admin.guardDesk.blockedTab") },
+    { value: "log", label: t("admin.guardDesk.logTab") },
+  ];
+  const blockFields = (withTarget: boolean) => [
+    ...(withTarget
+      ? [
+          { name: "kind", label: t("admin.guardDesk.blockKind"), type: "select" as const, required: true, initial: "phone", options: BLOCK_KINDS.map((k) => ({ value: k, label: word("admin.guardDesk.kind", k) })) },
+          { name: "value", label: t("admin.guardDesk.blockValue"), type: "text" as const, required: true, helper: t("admin.guardDesk.blockValueHelp") },
+        ]
+      : []),
+    { name: "reason", label: t("admin.guardDesk.blockReason"), type: "text" as const },
+    { name: "hours", label: t("admin.guardDesk.blockHours"), type: "number" as const, min: 1, max: 8760, helper: t("admin.guardDesk.blockHoursHelp") },
   ];
 
   const heldColumns: Column<HeldMessage>[] = [
@@ -284,10 +343,98 @@ export function LiveModeration({
       : []),
   ];
 
+  // ── Rules: what each catches, block / mask, on / off, how often it fired ──
+  const catches = (r: GuardRuleRow) => {
+    if (r.kind === "keyword" || (r.kind === "off_platform" && r.keywords.length)) return `${word("admin.guardDesk.ruleKind", r.kind)}: ${r.keywords.join(", ")}`;
+    if (r.kind === "pattern") return `${word("admin.guardDesk.ruleKind", r.kind)}: ${r.pattern ?? "—"}`;
+    return word("admin.guardDesk.ruleKind", r.kind);
+  };
+  const ruleColumns: Column<GuardRuleRow>[] = [
+    {
+      key: "name",
+      header: t("admin.guardDesk.rule"),
+      cell: (r) => (
+        <span className="grid gap-0.5">
+          <span className="font-semibold text-ink">{r.name}</span>
+          <span className="flex flex-wrap items-center gap-1.5 text-caption text-ink-subtle">{r.code}{r.builtIn ? <Badge tone="neutral">{t("admin.guardDesk.builtIn")}</Badge> : null}</span>
+        </span>
+      ),
+    },
+    { key: "catches", header: t("admin.guardDesk.catches"), cell: (r) => <span className="line-clamp-2 text-small text-ink-secondary">{catches(r)}</span>, desktopOnly: true },
+    { key: "action", header: t("admin.guardDesk.then"), cell: (r) => <Badge tone={r.action === "block" ? "danger" : "warning"}>{word("admin.guardDesk.ruleAction", r.action)}</Badge> },
+    { key: "active", header: t("admin.common.status"), cell: (r) => <Badge tone={r.active ? "success" : "neutral"}>{r.active ? t("admin.guardDesk.on") : t("admin.guardDesk.off")}</Badge> },
+    { key: "hits", header: t("admin.guardDesk.hits"), cell: (r) => <span className="grid gap-0.5"><span>{format.number(r.hits30d)}</span>{r.lastHitAt ? <span className="text-caption text-ink-subtle">{when(r.lastHitAt)}</span> : null}</span>, align: "right" },
+    { key: "changed", header: t("admin.guardDesk.changed"), cell: (r) => (r.updatedBy ? `${r.updatedBy.displayName ?? "—"} · ${when(r.updatedAt)}` : t("admin.guardDesk.default")), desktopOnly: true },
+    ...(canManage
+      ? [
+          {
+            key: "actions",
+            header: t("admin.moderation.actions"),
+            control: true,
+            cell: (r: GuardRuleRow) => (
+              <span className="flex flex-wrap gap-1">
+                <FormDialog
+                  action={editRuleAction.bind(null, r.id, r.builtIn, r.kind)}
+                  label={t("admin.guardDesk.edit")}
+                  title={t("admin.guardDesk.editTitle", { name: r.name })}
+                  description={r.builtIn ? t("admin.guardDesk.builtInHelp") : undefined}
+                  reason="none"
+                  successMessage={t("admin.guardDesk.saved")}
+                  fields={[
+                    { name: "name", label: t("admin.guardDesk.ruleName"), type: "text", initial: r.name, required: true },
+                    { name: "action", label: t("admin.guardDesk.then"), type: "select", initial: r.action, options: [{ value: "block", label: t("admin.guardDesk.ruleAction.block") }, { value: "mask", label: t("admin.guardDesk.ruleAction.mask") }] },
+                    { name: "active", label: t("admin.common.status"), type: "select", initial: r.active ? "on" : "off", options: [{ value: "on", label: t("admin.guardDesk.on") }, { value: "off", label: t("admin.guardDesk.off") }] },
+                    ...(r.kind === "keyword" || r.kind === "off_platform"
+                      ? [{ name: "keywords", label: r.kind === "keyword" ? t("admin.guardDesk.phrases") : t("admin.guardDesk.extraPhrases"), type: "textarea" as const, initial: r.keywords.join("\n"), helper: t("admin.guardDesk.phrasesHelp") }]
+                      : []),
+                    ...(r.kind === "pattern" ? [{ name: "pattern", label: t("admin.guardDesk.pattern"), type: "text" as const, initial: r.pattern ?? "", helper: t("admin.guardDesk.patternHelp") }] : []),
+                  ]}
+                />
+                <ActionButton action={ruleOnOffAction.bind(null, r.id, !r.active)} label={r.active ? t("admin.guardDesk.switchOff") : t("admin.guardDesk.switchOn")} confirmTitle={r.active ? t("admin.guardDesk.switchOffTitle", { name: r.name }) : t("admin.guardDesk.switchOnTitle", { name: r.name })} reason="none" variant="ghost" successMessage={t("admin.guardDesk.saved")} />
+                {r.builtIn ? null : <ActionButton action={deleteRuleAction.bind(null, r.id)} label={t("admin.guardDesk.delete")} confirmTitle={t("admin.guardDesk.deleteTitle", { name: r.name })} reason="none" variant="danger" successMessage={t("admin.guardDesk.deleted")} />}
+              </span>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  // ── Blocked: who or what, why, by whom, until when ──
+  const blockColumns: Column<BlockRow>[] = [
+    { key: "who", header: t("admin.guardDesk.blockedWho"), cell: (b) => (b.member ? <TextLink href={`/admin/users/${b.member.id}`}>{b.member.displayName ?? b.value}</TextLink> : <span className="font-medium text-ink">{b.value}</span>) },
+    { key: "kind", header: t("admin.common.type"), cell: (b) => word("admin.guardDesk.kind", b.kind) },
+    { key: "reason", header: t("admin.guardDesk.blockReason"), cell: (b) => b.reason ?? "—", desktopOnly: true },
+    { key: "by", header: t("admin.guardDesk.blockedBy"), cell: (b) => `${b.blockedBy?.displayName ?? "—"} · ${when(b.createdAt)}`, desktopOnly: true },
+    { key: "until", header: t("admin.guardDesk.until"), cell: (b) => (b.expiresAt ? when(b.expiresAt) : t("admin.guardDesk.permanent")) },
+    ...(canManage
+      ? [
+          {
+            key: "actions",
+            header: t("admin.moderation.actions"),
+            control: true,
+            cell: (b: BlockRow) => <ActionButton action={unblockAction.bind(null, b.id)} label={t("admin.guardDesk.unblock")} confirmTitle={t("admin.guardDesk.unblockTitle", { who: b.member?.displayName ?? b.value })} reason="none" variant="secondary" successMessage={t("admin.guardDesk.unblocked")} />,
+          },
+        ]
+      : []),
+  ];
+
+  // ── Log: what the guard did, to whom, about what ──
+  const logColumns: Column<GuardLogRow>[] = [
+    { key: "at", header: t("admin.guardDesk.when"), cell: (e) => when(e.createdAt) },
+    { key: "what", header: t("admin.guardDesk.what"), cell: (e) => <span className="font-medium text-ink">{word("admin.chatDesk.flag", e.kind)} · {word("admin.chatDesk.action", e.action)}</span> },
+    { key: "who", header: t("admin.chatDesk.sender"), cell: (e) => (e.member ? <TextLink href={`/admin/users/${e.member.id}`}>{e.member.displayName ?? "—"}</TextLink> : e.visitor ? <span>{t("admin.chatDesk.visitor")} · {e.visitor}</span> : "—") },
+    { key: "excerpt", header: t("admin.chatDesk.message"), cell: (e) => <span className="line-clamp-2 text-small text-ink-secondary">{e.excerpt ?? "—"}</span>, desktopOnly: true },
+    { key: "rules", header: t("admin.guardDesk.why"), cell: (e) => [e.rules.join(", "), e.score !== null ? t("admin.guardDesk.score", { score: e.score.toFixed(2) }) : ""].filter(Boolean).join(" · ") || "—", desktopOnly: true },
+    { key: "reviewed", header: t("admin.guardDesk.reviewedBy"), cell: (e) => e.reviewedBy?.displayName ?? "—", desktopOnly: true },
+    { key: "chat", header: "", cell: (e) => (e.conversationId ? <TextLink href={`/admin/support/conversations/${e.conversationId}`}>{t("admin.guardDesk.openChat")}</TextLink> : null), desktopOnly: true },
+  ];
+  const logCounts = log?.counts ?? {};
+
   return (
     <>
       <PageHeader title={t("admin.moderation.title")} description={t("admin.chatDesk.moderationHelp")} />
       <FilterTabs pathname="/admin/support/moderation" params={params} name="view" options={views} />
+
       {view === "muted" ? (
         <Panel flush>
           {!muted || muted.items.length === 0 ? <EmptyState title={t("admin.chatDesk.noMuted")} /> : (
@@ -311,12 +458,85 @@ export function LiveModeration({
                       </li>
                     ))}
                   </ol>
-                  {canManage ? <ActionButton action={unmuteAction.bind(null, r.userId)} label={t("admin.chatDesk.unmute")} confirmTitle={t("admin.chatDesk.unmuteTitle", { name: r.displayName ?? "" })} confirmBody={t("admin.chatDesk.unmuteBody")} reason="none" successMessage={t("admin.chatDesk.unmuted")} /> : null}
+                  {canManage ? (
+                    <span className="flex flex-wrap gap-1">
+                      <ActionButton action={unmuteAction.bind(null, r.userId)} label={t("admin.chatDesk.unmute")} confirmTitle={t("admin.chatDesk.unmuteTitle", { name: r.displayName ?? "" })} confirmBody={t("admin.chatDesk.unmuteBody")} reason="none" successMessage={t("admin.chatDesk.unmuted")} />
+                      <FormDialog action={blockMemberAction.bind(null, r.userId)} label={t("admin.guardDesk.block")} title={t("admin.guardDesk.blockMemberTitle", { name: r.displayName ?? "" })} description={t("admin.guardDesk.blockMemberHelp")} fields={blockFields(false)} reason="none" variant="secondary" successMessage={t("admin.guardDesk.blocked")} />
+                    </span>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
         </Panel>
+      ) : view === "rules" && rules ? (
+        <div className="grid gap-6">
+          <Panel
+            title={t("admin.guardDesk.rulesTitle")}
+            description={t("admin.guardDesk.rulesHelp")}
+            actions={
+              canManage ? (
+                <FormDialog
+                  action={addRuleAction}
+                  label={t("admin.guardDesk.addRule")}
+                  title={t("admin.guardDesk.addRule")}
+                  description={t("admin.guardDesk.addRuleHelp")}
+                  reason="none"
+                  variant="primary"
+                  successMessage={t("admin.guardDesk.saved")}
+                  fields={[
+                    { name: "name", label: t("admin.guardDesk.ruleName"), type: "text", required: true },
+                    { name: "code", label: t("admin.guardDesk.code"), type: "text", required: true, helper: t("admin.guardDesk.codeHelp") },
+                    { name: "kind", label: t("admin.guardDesk.catches"), type: "select", initial: "keyword", options: [{ value: "keyword", label: t("admin.guardDesk.ruleKind.keyword") }, { value: "pattern", label: t("admin.guardDesk.ruleKind.pattern") }] },
+                    { name: "keywords", label: t("admin.guardDesk.phrases"), type: "textarea", helper: t("admin.guardDesk.phrasesHelp") },
+                    { name: "pattern", label: t("admin.guardDesk.pattern"), type: "text", helper: t("admin.guardDesk.patternHelp") },
+                    { name: "action", label: t("admin.guardDesk.then"), type: "select", initial: "block", options: [{ value: "block", label: t("admin.guardDesk.ruleAction.block") }, { value: "mask", label: t("admin.guardDesk.ruleAction.mask") }] },
+                  ]}
+                />
+              ) : null
+            }
+            flush
+          >
+            <DataTable page={{ items: rules.items, total: rules.items.length, page: 1, pageSize: Math.max(rules.items.length, 1) }} columns={ruleColumns} rowKey={(r) => r.id} pathname="/admin/support/moderation" params={params} emptyTitle={t("admin.guardDesk.noRules")} />
+          </Panel>
+          <div className="grid gap-6 wide:grid-cols-2">
+            {canManage ? <GuardTester /> : null}
+            <Panel title={t("admin.guardDesk.settingsTitle")} description={t("admin.guardDesk.settingsHelp")}>
+              <dl className="grid gap-2 text-small">
+                {rules.settings.map((s) => (
+                  <div key={s.key} className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-2 last:border-0">
+                    <dt><TextLink href={`/admin/settings/${settingSlug(s.key)}`}>{word("admin.guardDesk.setting", s.key.replace(/^chat\./, ""))}</TextLink></dt>
+                    <dd className="font-medium text-ink">{settingText(s.value, t)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Panel>
+          </div>
+        </div>
+      ) : view === "blocked" && blocks ? (
+        <>
+          <ListToolbar
+            placeholder={t("admin.guardDesk.blockSearch")}
+            filters={[{ name: "kind", label: t("admin.guardDesk.anyKind"), options: BLOCK_KINDS.map((k) => ({ value: k, label: `${word("admin.guardDesk.kind", k)} (${blocks.counts[k] ?? 0})` })) }]}
+          />
+          {canManage ? (
+            <div className="mb-4 flex justify-end">
+              <FormDialog action={blockAction} label={t("admin.guardDesk.block")} title={t("admin.guardDesk.blockTitle")} description={t("admin.guardDesk.blockHelp")} fields={blockFields(true)} reason="none" variant="primary" successMessage={t("admin.guardDesk.blocked")} />
+            </div>
+          ) : null}
+          <DataTable page={blocks} columns={blockColumns} rowKey={(b) => b.id} pathname="/admin/support/moderation" params={params} emptyTitle={t("admin.guardDesk.noBlocks")} />
+        </>
+      ) : view === "log" && log ? (
+        <>
+          <ListToolbar
+            placeholder={t("admin.guardDesk.logSearch")}
+            filters={[
+              { name: "kind", label: t("admin.guardDesk.anyKind"), options: LOG_KINDS.map((k) => ({ value: k, label: `${word("admin.chatDesk.flag", k)} (${logCounts[k] ?? 0})` })) },
+              { name: "action", label: t("admin.guardDesk.anyAction"), options: LOG_ACTIONS.map((a) => ({ value: a, label: word("admin.chatDesk.action", a) })) },
+            ]}
+          />
+          <DataTable page={log} columns={logColumns} rowKey={(e) => e.id} pathname="/admin/support/moderation" params={params} emptyTitle={t("admin.guardDesk.noLog")} />
+        </>
       ) : held ? (
         <DataTable page={held} columns={heldColumns} rowKey={(m) => m.id} pathname="/admin/support/moderation" params={params} emptyTitle={t("admin.chatDesk.noHeld")} />
       ) : null}

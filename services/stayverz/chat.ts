@@ -21,6 +21,17 @@ import "server-only";
  *   POST /v1/admin/chat/moderation/:id/release|remove deliver it / remove it (the sender gets a strike)
  *   GET  /v1/admin/chat-desk/restrictions             muted or warned members with recent guard events
  *   POST /v1/admin/chat/restrictions/:userId/unmute   lets them write again (strikes back to 0)
+ *
+ * Web Sprint 10 (the guard's Rules, Blocked and Log tabs):
+ *   GET    /v1/admin/chat-desk/guard-rules            rules with last editor and 30-day hits; guard settings
+ *   POST   /v1/admin/chat/guard-rules                 add a keyword or pattern rule
+ *   PATCH  /v1/admin/chat/guard-rules/:id             change a rule (built-in: name, on/off, block or mask, phrases)
+ *   DELETE /v1/admin/chat/guard-rules/:id             delete a custom rule
+ *   POST   /v1/admin/chat/guard-rules/test            try a text (nothing is stored)
+ *   GET    /v1/admin/chat-desk/blocked-senders        blocks in force: q, kind; names; counts
+ *   POST   /v1/admin/chat/blocked-senders             block a member, phone, email or web visitor
+ *   DELETE /v1/admin/chat/blocked-senders/:id         unblock
+ *   GET    /v1/admin/chat-desk/guard-events           the guard log: kind, action, from / to, q; names; counts
  */
 import { apiRequest } from "@/lib/api/client";
 import type { ListQuery, Page } from "@/types/admin";
@@ -301,4 +312,145 @@ export async function chatRestrictions(): Promise<{ items: Restriction[]; counts
 
 export async function unmuteMember(userId: string): Promise<void> {
   await apiRequest(`/v1/admin/chat/restrictions/${enc(userId)}/unmute`, { method: "POST" });
+}
+
+// ───────────────────────── web Sprint 10: guard rules, blocked senders, log ─────────────────────────
+
+export interface GuardRuleRow {
+  id: string;
+  code: string;
+  name: string;
+  /** phone | email | link | off_platform | address (built in) | keyword | pattern */
+  kind: string;
+  keywords: string[];
+  pattern: string | null;
+  /** block | mask */
+  action: string;
+  active: boolean;
+  builtIn: boolean;
+  updatedBy: Person;
+  updatedAt: string;
+  hits30d: number;
+  lastHitAt: string | null;
+}
+
+export async function guardRules(): Promise<{ items: GuardRuleRow[]; settings: { key: string; value: unknown }[] }> {
+  const body = obj(await apiRequest("/v1/admin/chat-desk/guard-rules"));
+  return {
+    items: list(body.items).map((row) => {
+      const r = obj(row);
+      return {
+        id: str(r.id), code: str(r.code), name: str(r.name), kind: str(r.kind), keywords: list(r.keywords).map((k) => str(k)), pattern: strOrNull(r.pattern),
+        action: str(r.action), active: bool(r.active), builtIn: bool(r.builtIn), updatedBy: person(r.updatedBy), updatedAt: str(r.updatedAt),
+        hits30d: num(r.hits30d), lastHitAt: strOrNull(r.lastHitAt),
+      };
+    }),
+    settings: list(body.settings).map((row) => ({ key: str(obj(row).key), value: obj(row).value })),
+  };
+}
+
+export interface GuardRuleInput {
+  code?: string;
+  name?: string;
+  kind?: "keyword" | "pattern";
+  keywords?: string[];
+  pattern?: string;
+  action?: "block" | "mask";
+  active?: boolean;
+}
+
+/** Adds a rule (no id) or changes one. */
+export async function saveGuardRule(input: GuardRuleInput, id?: string): Promise<void> {
+  if (id) await apiRequest(`/v1/admin/chat/guard-rules/${enc(id)}`, { method: "PATCH", body: input });
+  else await apiRequest("/v1/admin/chat/guard-rules", { method: "POST", body: input });
+}
+
+export async function deleteGuardRule(id: string): Promise<void> {
+  await apiRequest(`/v1/admin/chat/guard-rules/${enc(id)}`, { method: "DELETE" });
+}
+
+/** What the guard would do with a text: contact rules (block / mask / allow and the preview) and spam signals. */
+export interface GuardTestResult {
+  action: string;
+  rules: string[];
+  preview: string;
+  spam: Record<string, unknown>;
+}
+
+export async function testGuard(text: string): Promise<GuardTestResult> {
+  const body = obj(await apiRequest("/v1/admin/chat/guard-rules/test", { method: "POST", body: { text } }));
+  const c = obj(body.contact);
+  return { action: str(c.action), rules: list(c.rules).map((r) => str(r)), preview: str(c.preview), spam: obj(body.spam) };
+}
+
+export interface BlockRow {
+  id: string;
+  /** user | phone | email | visitor */
+  kind: string;
+  value: string;
+  member: Person;
+  reason: string | null;
+  blockedBy: Person;
+  createdAt: string;
+  expiresAt: string | null;
+}
+
+export async function blockedSenders(query: ListQuery & { kind?: string }): Promise<Page<BlockRow> & { counts: Record<string, number> }> {
+  const q: Record<string, string | number> = { page: query.page, pageSize: query.pageSize };
+  if (query.q) q.q = query.q;
+  if (query.kind) q.kind = query.kind;
+  const body = obj(await apiRequest("/v1/admin/chat-desk/blocked-senders", { query: q }));
+  return {
+    items: list(body.items).map((row) => {
+      const b = obj(row);
+      return { id: str(b.id), kind: str(b.kind), value: str(b.value), member: person(b.member), reason: strOrNull(b.reason), blockedBy: person(b.blockedBy), createdAt: str(b.createdAt), expiresAt: strOrNull(b.expiresAt) };
+    }),
+    total: num(body.total), page: num(body.page, query.page), pageSize: num(body.pageSize, query.pageSize),
+    counts: counts(body.counts),
+  };
+}
+
+export async function blockSender(input: { kind: string; value: string; reason?: string; hours?: number }): Promise<void> {
+  await apiRequest("/v1/admin/chat/blocked-senders", { method: "POST", body: input });
+}
+
+export async function unblockSender(id: string): Promise<void> {
+  await apiRequest(`/v1/admin/chat/blocked-senders/${enc(id)}`, { method: "DELETE" });
+}
+
+export interface GuardLogRow {
+  id: string;
+  kind: string;
+  action: string;
+  rules: string[];
+  score: number | null;
+  excerpt: string | null;
+  member: Person;
+  visitor: string | null;
+  conversationId: string | null;
+  reviewedBy: Person;
+  createdAt: string;
+}
+
+/** Dates come from ListQuery's from / to (YYYY-MM-DD, Dhaka time, both included). */
+export interface GuardLogQuery extends ListQuery {
+  kind?: string;
+  action?: string;
+}
+
+export async function guardEvents(query: GuardLogQuery): Promise<Page<GuardLogRow> & { counts: Record<string, number> }> {
+  const q: Record<string, string | number> = { page: query.page, pageSize: query.pageSize };
+  for (const key of ["q", "kind", "action", "from", "to"] as const) if (query[key]) q[key] = String(query[key]);
+  const body = obj(await apiRequest("/v1/admin/chat-desk/guard-events", { query: q }));
+  return {
+    items: list(body.items).map((row) => {
+      const e = obj(row);
+      return {
+        id: str(e.id), kind: str(e.kind), action: str(e.action), rules: list(e.rules).map((r) => str(r)), score: e.score === null || e.score === undefined ? null : num(e.score),
+        excerpt: strOrNull(e.excerpt), member: person(e.member), visitor: strOrNull(e.visitor), conversationId: strOrNull(e.conversationId), reviewedBy: person(e.reviewedBy), createdAt: str(e.createdAt),
+      };
+    }),
+    total: num(body.total), page: num(body.page, query.page), pageSize: num(body.pageSize, query.pageSize),
+    counts: counts(body.counts),
+  };
 }

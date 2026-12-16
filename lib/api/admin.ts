@@ -8,7 +8,7 @@ import { catalogView, type CatalogView } from "@/services/stayverz/catalog";
 import { liveBookingDetail, liveBookingsPage, type LiveBooking } from "@/services/stayverz/bookings";
 import { platformSetting, platformSettings } from "@/services/stayverz/settings";
 import { supportCase, supportDesk, type DeskQuery } from "@/services/stayverz/support";
-import { chatConversations, chatInbox, chatRestrictions, inboxThread, moderationQueue, type ChatListQuery } from "@/services/stayverz/chat";
+import { blockedSenders, chatConversations, chatInbox, chatRestrictions, guardEvents, guardRules, inboxThread, moderationQueue, type ChatListQuery, type GuardLogQuery } from "@/services/stayverz/chat";
 import { moneyOverview, moneyPayout, moneyPayouts, moneyRefunds, moneyTransaction, moneyTransactions } from "@/services/stayverz/money";
 import type { AdminListing, ListQuery } from "@/types/admin";
 import type { LiveArea } from "@/config/live-areas";
@@ -82,6 +82,10 @@ export const liveChat = {
   thread: (id: string) => (isLive("conversations") ? inboxThread(id) : null),
   moderation: (query: ListQuery) => (isLive("conversations") ? moderationQueue(query) : null),
   restrictions: () => (isLive("conversations") ? chatRestrictions() : null),
+  // web Sprint 10: the guard's rules, blocked senders and log
+  guardRules: () => (isLive("conversations") ? guardRules() : null),
+  blocks: (query: ListQuery & { kind?: string }) => (isLive("conversations") ? blockedSenders(query) : null),
+  guardLog: (query: GuardLogQuery) => (isLive("conversations") ? guardEvents(query) : null),
 };
 
 /** The Settings area on the Stayverz API (web Sprint 7); null with sample data. */
