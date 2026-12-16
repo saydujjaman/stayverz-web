@@ -82,6 +82,12 @@ export const LIVE_AREAS = {
    * (GET/POST /v1/admin/ai-desk/…, /v1/admin/ai[/staff|/help]/intents|faqs|documents, /v1/admin/ai/examples).
    */
   ai: true,
+  /**
+   * Web Sprint 14: the AI icon on admin text boxes (rewrite in a tone or language, or write from an instruction) and
+   * the blog editor's "Write with AI" (POST /v1/assist/rewrite|write, /v1/admin/assist/blog-draft). The icon shows
+   * only when Settings → assist.rewrite_admin is on and an AI provider is set up.
+   */
+  assist: true,
   // not yet: approvals, content, promos, branding, support, settings …
 } as const;
 

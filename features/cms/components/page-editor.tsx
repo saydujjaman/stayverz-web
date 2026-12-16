@@ -134,7 +134,7 @@ export function PageEditor({ page, revisions, can, siteUrl, linkTargets }: PageE
           <>
             <section className="grid gap-4 rounded-card border border-border/80 bg-surface p-5 shadow-card">
               <Input label={t("cms.pages.pageTitle")} value={translation.title} disabled={!editable} onChange={(event) => setTranslation({ title: event.target.value })} error={error("title")} maxLength={140} lang={locale} />
-              <TextareaField label={t("cms.pages.summary")} value={translation.summary} disabled={!editable} onChange={(event) => setTranslation({ summary: event.target.value })} rows={2} maxLength={300} helper={t("cms.pages.summaryHelp")} error={error("summary")} lang={locale} />
+              <TextareaField ai="blog" label={t("cms.pages.summary")} value={translation.summary} disabled={!editable} onChange={(event) => setTranslation({ summary: event.target.value })} rows={2} maxLength={300} helper={t("cms.pages.summaryHelp")} error={error("summary")} lang={locale} />
             </section>
             <LazyRichEditor key={locale} value={translation.document} onChange={(document) => setTranslation({ document })} preset="page" label={t("cms.pages.body")} placeholder={t("cms.pages.bodyPlaceholder")} editable={editable} linkTargets={linkTargets} lang={locale} />
             {error("document") ? <p role="alert" className="text-caption text-danger">{error("document")}</p> : null}
@@ -146,7 +146,7 @@ export function PageEditor({ page, revisions, can, siteUrl, linkTargets }: PageE
                 <p className="line-clamp-2 text-small text-ink-secondary">{translation.seo.metaDescription || translation.summary || t("admin.blog.noDescription")}</p>
               </div>
               <Input label={t("admin.blog.metaTitle")} value={translation.seo.metaTitle} onChange={(event) => setSeo({ metaTitle: event.target.value })} placeholder={translation.title} error={error("seo.metaTitle")} maxLength={120} />
-              <TextareaField label={t("admin.blog.metaDescription")} value={translation.seo.metaDescription} onChange={(event) => setSeo({ metaDescription: event.target.value })} rows={3} placeholder={translation.summary} error={error("seo.metaDescription")} maxLength={320} />
+              <TextareaField ai="blog" label={t("admin.blog.metaDescription")} value={translation.seo.metaDescription} onChange={(event) => setSeo({ metaDescription: event.target.value })} rows={3} placeholder={translation.summary} error={error("seo.metaDescription")} maxLength={320} />
               <MediaField label={t("admin.blog.ogImage")} helper={error("seo.ogImage") ?? t("cms.fields.ogImageHelp")} url={translation.seo.ogImage} disabled={!editable} onChange={(media) => setSeo({ ogImage: media ? new URL(media.url, siteUrl).toString() : "" })} />
               <Toggle label={t("admin.blog.robotsIndex")} checked={translation.seo.robotsIndex} onChange={(value) => setSeo({ robotsIndex: value })} />
             </fieldset>

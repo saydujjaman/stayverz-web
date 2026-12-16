@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { getArticleRevisionAction, restoreArticleRevisionAction } from "@/features/cms/actions";
 import { slugify } from "@/lib/admin/format";
+import { draftToDocument } from "@/lib/content/ai-draft";
 import { documentToBlocks, markdownToDocument } from "@/lib/content/outline";
 import { META_DESCRIPTION_RANGE, META_TITLE_RANGE, seoReport } from "@/lib/blog/seo-score";
 import { useI18n } from "@/lib/i18n/client";
@@ -24,6 +25,7 @@ import { cn } from "@/lib/utils/cn";
 import type { BlogPostInput, BlogStatus, BlogTaxonomy } from "@/types/admin";
 import type { ContentDocument, RevisionSummary } from "@/types/cms";
 import { checkSlugAction, saveBlogPostAction, setBlogStatusAction } from "../actions";
+import { BlogAiWriter } from "./blog-ai-writer";
 
 export interface LinkTarget {
   id: string;
@@ -81,6 +83,8 @@ export function BlogEditor({ postId, initial, status, publishAt, version, hasUnp
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, startBusy] = useTransition();
+  // web Sprint 14: bumped when "Write with AI" replaces the article, so the editor opens the new document
+  const [editorKey, setEditorKey] = useState(0);
   const editable = postId ? can.edit : true;
 
   const slugAvailable = slugCheck && slugCheck.slug === post.slug && slugCheck.locale === post.locale ? slugCheck.available : null;
@@ -186,7 +190,7 @@ export function BlogEditor({ postId, initial, status, publishAt, version, hasUnp
               />
               {slugAvailable ? <p className="mt-1 text-caption text-success">{t("admin.blog.slugAvailable")}</p> : null}
             </div>
-            <TextareaField label={t("admin.blog.excerpt")} value={post.excerpt} disabled={!editable} onChange={(event) => set("excerpt", event.target.value)} rows={2} maxLength={300} helper={t("admin.blog.excerptHelp")} error={fieldErrors.excerpt} />
+            <TextareaField ai="blog" label={t("admin.blog.excerpt")} value={post.excerpt} disabled={!editable} onChange={(event) => set("excerpt", event.target.value)} rows={2} maxLength={300} helper={t("admin.blog.excerptHelp")} error={fieldErrors.excerpt} />
           </div>
         </section>
 
@@ -200,10 +204,38 @@ export function BlogEditor({ postId, initial, status, publishAt, version, hasUnp
                 </button>
               ))}
             </div>
-            <span className="text-caption text-ink-subtle">{t("admin.blog.wordCount", { count: format.number(report.words) })}</span>
+            <span className="flex items-center gap-3">
+              <BlogAiWriter
+                locale={post.locale === "bn" ? "bn" : "en"}
+                title={post.title}
+                keywords={keywordText}
+                hasContent={report.words > 0}
+                disabled={!editable}
+                onDraft={(draft) => {
+                  // the article is replaced; the title, excerpt, SEO texts and tags are filled only where empty
+                  const labels = post.locale === "bn" ? { image: t("admin.blogAi.imageLabel"), alt: t("admin.blogAi.altLabel") } : { image: "Image placeholder", alt: "Alt text" };
+                  setPost((current) => {
+                    const title = current.title || draft.title;
+                    return {
+                      ...current,
+                      title,
+                      slug: slugTouched ? current.slug : slugify(title),
+                      excerpt: current.excerpt || draft.excerpt,
+                      tags: [...new Set([...current.tags, ...draft.tags])],
+                      seo: { ...current.seo, metaTitle: current.seo.metaTitle || draft.seoTitle, metaDescription: current.seo.metaDescription || draft.seoDescription },
+                      document: draftToDocument(draft.blocks, labels),
+                    };
+                  });
+                  setEditorKey((k) => k + 1);
+                  setTab("write");
+                  notify({ tone: "success", message: t("admin.blogAi.done") });
+                }}
+              />
+              <span className="text-caption text-ink-subtle">{t("admin.blog.wordCount", { count: format.number(report.words) })}</span>
+            </span>
           </div>
           {tab === "write" ? (
-            <LazyRichEditor value={post.document} onChange={(document) => setPost((current) => ({ ...current, document }))} preset="article" label={t("admin.blog.content")} placeholder={t("admin.blog.contentPlaceholder")} editable={editable} linkTargets={sameLanguage.map((target) => ({ title: target.title, path: target.path }))} lang={post.locale} />
+            <LazyRichEditor key={editorKey} value={post.document} onChange={(document) => setPost((current) => ({ ...current, document }))} preset="article" label={t("admin.blog.content")} placeholder={t("admin.blog.contentPlaceholder")} editable={editable} linkTargets={sameLanguage.map((target) => ({ title: target.title, path: target.path }))} lang={post.locale} />
           ) : (
             <article lang={post.locale} className="rounded-card border border-border/80 bg-surface px-5 py-6 shadow-card desktop:px-10">
               {post.featuredImage?.url ? (
@@ -231,7 +263,7 @@ export function BlogEditor({ postId, initial, status, publishAt, version, hasUnp
           </div>
           <fieldset disabled={!editable} className="mt-4 grid gap-4">
             <Input label={t("admin.blog.metaTitle")} value={post.seo.metaTitle} onChange={(event) => setSeo("metaTitle", event.target.value)} placeholder={post.title} helper={<Counter length={(post.seo.metaTitle || post.title).length} range={META_TITLE_RANGE} />} error={fieldErrors["seo.metaTitle"]} />
-            <TextareaField label={t("admin.blog.metaDescription")} value={post.seo.metaDescription} onChange={(event) => setSeo("metaDescription", event.target.value)} rows={3} placeholder={post.excerpt} helper={<Counter length={(post.seo.metaDescription || post.excerpt).length} range={META_DESCRIPTION_RANGE} />} error={fieldErrors["seo.metaDescription"]} />
+            <TextareaField ai="blog" label={t("admin.blog.metaDescription")} value={post.seo.metaDescription} onChange={(event) => setSeo("metaDescription", event.target.value)} rows={3} placeholder={post.excerpt} helper={<Counter length={(post.seo.metaDescription || post.excerpt).length} range={META_DESCRIPTION_RANGE} />} error={fieldErrors["seo.metaDescription"]} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label={t("admin.blog.focusKeyword")} value={post.seo.focusKeyword} onChange={(event) => setSeo("focusKeyword", event.target.value)} />
               <Input label={t("admin.blog.keywords")} value={keywordText} onChange={(event) => setKeywordText(event.target.value)} helper={t("admin.blog.keywordsHelp")} />
@@ -242,7 +274,7 @@ export function BlogEditor({ postId, initial, status, publishAt, version, hasUnp
               <Input label={t("admin.blog.ogImage")} value={post.seo.ogImage} onChange={(event) => setSeo("ogImage", event.target.value)} placeholder={post.featuredImage?.url || "https://"} error={fieldErrors["seo.ogImage"]} />
             </div>
             <MediaField label={t("cms.fields.ogImagePick")} helper={t("cms.fields.ogImageHelp")} url={post.seo.ogImage} disabled={!editable} onChange={(media) => setSeo("ogImage", media ? new URL(media.url, siteUrl).toString() : "")} />
-            <TextareaField label={t("admin.blog.ogDescription")} value={post.seo.ogDescription} onChange={(event) => setSeo("ogDescription", event.target.value)} rows={2} placeholder={post.seo.metaDescription || post.excerpt} />
+            <TextareaField ai="blog" label={t("admin.blog.ogDescription")} value={post.seo.ogDescription} onChange={(event) => setSeo("ogDescription", event.target.value)} rows={2} placeholder={post.seo.metaDescription || post.excerpt} />
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField label={t("admin.blog.schemaType")} value={post.seo.schemaType} onChange={(event) => setSeo("schemaType", (["BlogPosting", "Article", "NewsArticle"] as const).find((item) => item === event.target.value) ?? "BlogPosting")} options={[{ value: "BlogPosting", label: "BlogPosting" }, { value: "Article", label: "Article" }, { value: "NewsArticle", label: "NewsArticle" }]} helper={t("admin.blog.schemaHelp")} />
               <div className="grid content-start gap-2 pt-1">

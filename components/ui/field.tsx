@@ -10,16 +10,28 @@ interface FieldProps {
   disabled?: boolean;
   className?: string;
   children: ReactNode;
+  /** web Sprint 14: a small control at the right of the label (the AI icon on admin text boxes) */
+  labelAction?: ReactNode;
 }
 
 /** Label above, helper or error below, as in 02 · Components > E · Inputs. */
-export function Field({ id, label, helper, error, disabled = false, className, children }: FieldProps) {
+export function Field({ id, label, helper, error, disabled = false, className, children, labelAction }: FieldProps) {
   const messageId = `${id}-message`;
   return (
     <div className={className}>
-      <label htmlFor={id} className={cn("mb-1.5 block text-small font-semibold", disabled ? "text-ink-disabled" : "text-ink")}>
-        {label}
-      </label>
+      {labelAction ? (
+        // label on the left, the action (for example the AI icon) on the right
+        <div className="mb-1.5 flex items-end justify-between gap-2">
+          <label htmlFor={id} className={cn("block text-small font-semibold", disabled ? "text-ink-disabled" : "text-ink")}>
+            {label}
+          </label>
+          {labelAction}
+        </div>
+      ) : (
+        <label htmlFor={id} className={cn("mb-1.5 block text-small font-semibold", disabled ? "text-ink-disabled" : "text-ink")}>
+          {label}
+        </label>
+      )}
       {children}
       {error ? (
         <p id={messageId} className="mt-1.5 flex items-center gap-1 text-caption font-normal text-danger">

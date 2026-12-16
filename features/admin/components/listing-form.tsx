@@ -97,7 +97,7 @@ export function ListingForm({ listingId, initial, hosts }: { listingId: string |
           <Input label={t("admin.listings.area")} value={values.area} onChange={(event) => set("area", event.target.value)} error={fieldErrors.area} />
           <SelectField label={t("admin.listings.category")} value={values.category} onChange={(event) => set("category", event.target.value)} options={CATEGORY_KEYS.map((value) => ({ value, label: t(`admin.category.${value}`) }))} />
         </div>
-        <TextareaField label={t("admin.listings.description")} value={values.description} onChange={(event) => set("description", event.target.value)} error={fieldErrors.description} rows={5} />
+        <TextareaField ai="listing" label={t("admin.listings.description")} value={values.description} onChange={(event) => set("description", event.target.value)} error={fieldErrors.description} rows={5} />
       </FormSection>
 
       <FormSection title={t("admin.listings.pricing")}>

@@ -133,7 +133,7 @@ export function CreateUserForm({ role }: { role: "host" | "guest" }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label={t("admin.referral.codeField")} value={values.referralCode} onChange={(event) => set("referralCode", event.target.value)} error={errorOf("referralCode")} helper={t("admin.referral.codeFieldHelp")} maxLength={16} />
         </div>
-        <TextareaField label={t("admin.users.adminNotes")} helper={t("admin.users.adminNotesHelp")} value={values.adminNotes} onChange={(event) => set("adminNotes", event.target.value)} maxLength={1000} rows={3} placeholder={t("admin.users.adminNotesPlaceholder")} />
+        <TextareaField ai="setting" label={t("admin.users.adminNotes")} helper={t("admin.users.adminNotesHelp")} value={values.adminNotes} onChange={(event) => set("adminNotes", event.target.value)} maxLength={1000} rows={3} placeholder={t("admin.users.adminNotesPlaceholder")} />
         {isHost && values.status === "active" ? <CheckboxField label={t("admin.users.addListingNext")} description={t("admin.users.addListingNextHelp")} checked={addListing} onChange={setAddListing} /> : null}
         <p className="rounded-tile bg-teal-tint px-4 py-3 text-small text-teal-strong">{t("admin.users.inviteNotice")}</p>
       </section>

@@ -3,6 +3,7 @@
 import { Lock, Send, ShieldAlert, StickyNote } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AiAssistButton } from "@/components/admin/ai-assist";
 import { SelectField } from "@/components/admin/form-controls";
 import { Button } from "@/components/ui/button";
 import { controlClasses } from "@/components/ui/field";
@@ -46,6 +47,8 @@ function Composer({ placeholder, label, icon, onSend }: { placeholder: string; l
       }}
     >
       <label className="sr-only" htmlFor={label}>{placeholder}</label>
+      {/* web Sprint 14: the AI icon rewrites or writes the reply before it is sent */}
+      <AiAssistButton targetId={label} field="support" />
       <textarea id={label} rows={2} value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} className={cn(controlClasses(false), "h-auto flex-1 py-2.5")} maxLength={4000} />
       <Button type="submit" loading={pending} leadingIcon={icon} disabled={!text.trim()}>{label}</Button>
     </form>

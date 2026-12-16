@@ -3648,6 +3648,64 @@
         "handover": "Handed over to a person",
         "document": "Answered from documents"
       }
+    },
+    "aiAssist": {
+      "icon": "AI",
+      "open": "Rewrite or write this with AI",
+      "title": "Write with AI",
+      "modeRewrite": "Rewrite",
+      "modeWrite": "Write for me",
+      "nothingToRewrite": "This box is empty. Use “Write for me” instead.",
+      "instruction": "What should it say?",
+      "instructionPlaceholder": "For example: a polite note that check-in moves to 3 pm because of cleaning",
+      "usesCurrent": "The text already in the box is used too.",
+      "toneLabel": "Tone",
+      "tone": {
+        "as_is": "Keep the tone",
+        "friendly": "Friendly",
+        "formal": "Formal",
+        "shorter": "Shorter"
+      },
+      "language": "Language",
+      "lengthLabel": "Length",
+      "length": {
+        "short": "Short",
+        "medium": "Medium",
+        "long": "Long"
+      },
+      "rewrite": "Rewrite",
+      "write": "Write",
+      "result": "Result (you can still edit it)",
+      "again": "Try again",
+      "append": "Add to the end",
+      "use": "Use this",
+      "cancel": "Cancel"
+    },
+    "blogAi": {
+      "button": "Write with AI",
+      "title": "Write the post with AI",
+      "help": "Give the title and the AI drafts the whole post: sections, lists, tips, diagrams and picture placeholders. Nothing is saved until you save.",
+      "length": {
+        "short": "Short (about 500 words)",
+        "medium": "Medium (about 1,000 words)",
+        "long": "Long (about 1,500 words)"
+      },
+      "audience": "Who is it for? (optional)",
+      "audienceHelp": "For example: families planning a first trip to Sylhet",
+      "keywords": "Search keywords (optional)",
+      "keywordsHelp": "Separate with commas",
+      "notes": "Anything else? (optional)",
+      "notesPlaceholder": "For example: mention the monsoon season; no prices",
+      "inEnglish": "It is written in English, the language of this article.",
+      "inBangla": "It is written in Bangla, the language of this article.",
+      "pictures": "Pictures are placeholders that say which photo to add; replace or delete them.",
+      "replaceWarning": "This article already has text. The AI draft replaces it (the title, excerpt and SEO texts you wrote are kept).",
+      "write": "Write the post",
+      "replace": "Replace with AI draft",
+      "working": "Writing… this can take up to a minute.",
+      "done": "The draft is in the editor. Check it, replace the picture placeholders, then save.",
+      "imageLabel": "Image placeholder",
+      "altLabel": "Alt text"
     }
   },
   "cms": {

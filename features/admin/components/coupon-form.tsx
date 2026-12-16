@@ -60,7 +60,7 @@ export function CouponForm({ couponId, initial, listings, hosts }: { couponId: s
           <Input label={t("admin.coupons.maxDiscount")} type="number" min={1} value={values.maxDiscount === null ? "" : String(values.maxDiscount)} onChange={(event) => set("maxDiscount", event.target.value ? Number(event.target.value) : null)} error={fieldErrors.maxDiscount} helper={t("admin.coupons.optional")} />
           <Input label={t("admin.coupons.minBooking")} type="number" min={0} value={String(values.minBookingAmount)} onChange={(event) => set("minBookingAmount", Number(event.target.value))} error={fieldErrors.minBookingAmount} />
         </div>
-        <TextareaField label={t("admin.coupons.description")} value={values.description} onChange={(event) => set("description", event.target.value)} rows={2} error={fieldErrors.description} />
+        <TextareaField ai="promo" label={t("admin.coupons.description")} value={values.description} onChange={(event) => set("description", event.target.value)} rows={2} error={fieldErrors.description} />
       </FormSection>
       <FormSection title={t("admin.coupons.limits")}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -108,7 +108,7 @@ export function OfferForm({ offerId, initial, listings }: { offerId: string | nu
     >
       <FormSection title={t("admin.offers.content")}>
         <Input label={t("admin.offers.offerTitle")} value={values.title} onChange={(event) => set("title", event.target.value)} error={fieldErrors.title} maxLength={90} />
-        <TextareaField label={t("admin.coupons.description")} value={values.description} onChange={(event) => set("description", event.target.value)} rows={3} error={fieldErrors.description} />
+        <TextareaField ai="promo" label={t("admin.coupons.description")} value={values.description} onChange={(event) => set("description", event.target.value)} rows={3} error={fieldErrors.description} />
         <Input label={t("admin.offers.banner")} value={values.bannerUrl} onChange={(event) => set("bannerUrl", event.target.value)} error={fieldErrors.bannerUrl} placeholder="https://" helper={t("admin.offers.bannerHelp")} />
         {values.bannerUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- admin-provided banner URL preview

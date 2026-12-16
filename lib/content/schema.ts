@@ -43,13 +43,18 @@ const bad = { ok: false as const };
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const SAFE_LINK = /^(https?:\/\/[^\s]+|\/(?!\/)[^\s]*|#[\w-]*|mailto:[^\s]+|tel:\+?[0-9 -]+)$/i;
 const SAFE_IMAGE = /^(https:\/\/[^\s]+|\/(?!\/)[^\s]*)$/i;
+/** web Sprint 14: on a developer PC the API stores pictures locally and serves them over plain http from localhost. */
+const DEV_IMAGE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/[^\s]*$/i;
 
 export function isSafeLink(url: string): boolean {
   return SAFE_LINK.test(url.trim());
 }
 
 export function isSafeImageSrc(url: string): boolean {
-  return SAFE_IMAGE.test(url.trim()) && !/^\/\/|^data:|^javascript:/i.test(url.trim());
+  const value = url.trim();
+  // https anywhere; http only from localhost, and never in production
+  const allowed = SAFE_IMAGE.test(value) || (process.env.NODE_ENV !== "production" && DEV_IMAGE.test(value));
+  return allowed && !/^\/\/|^data:|^javascript:/i.test(value);
 }
 
 function choice<const T extends string>(options: readonly T[], fallback: T | null): AttrRule {

@@ -3,6 +3,7 @@
 import { ArrowLeft, CalendarCheck2, CalendarDays, ChevronDown, ChevronUp, ExternalLink, Flag, FlagOff, History, House, ImageIcon, Info, Lock, MessageSquareOff, MessagesSquare, NotebookPen, Paperclip, RefreshCw, Search, Send, ShieldCheck, Sparkles, Unlock, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { AiAssistButton } from "@/components/admin/ai-assist";
 import { ActionMenu, type ActionMenuItem } from "@/components/admin/action-menu";
 import { Avatar } from "@/components/admin/avatar";
 import { Switch } from "@/components/admin/form-controls";
@@ -644,6 +645,7 @@ export function ChatConsole({ initial, canRead, canManage, isMock }: { initial: 
             <label className="min-w-0 flex-1">
               <span className="sr-only">{t(mode === "support" ? "admin.chat.asSupport" : "admin.chat.internalNote")}</span>
               <textarea
+                id="chat-composer"
                 ref={composer}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
@@ -659,6 +661,8 @@ export function ChatConsole({ initial, canRead, canManage, isMock }: { initial: 
                 className={cn("block max-h-32 min-h-11 w-full resize-none rounded-[22px] border px-4 py-[11px] text-small leading-5 text-ink outline-none transition-colors [field-sizing:content]", mode === "note" ? "border-warning/50 bg-[#FFFBF0] focus:border-warning" : "border-border bg-surface-subtle focus:border-ink focus:bg-surface")}
               />
             </label>
+            {/* web Sprint 14: the AI icon rewrites or writes the message before it is sent */}
+            <AiAssistButton targetId="chat-composer" field="message" />
             <button type="submit" disabled={outgoing.length > 0 || (!draft.trim() && !files.length) || (mode === "support" && !chat.intervention)} aria-label={t("admin.chat.send")} title={t("admin.chat.sendHint")} className={cn("flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-colors disabled:opacity-40", mode === "note" ? "bg-warning" : "bg-primary hover:bg-primary-strong")}>
               {outgoing.length ? <RefreshCw className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
             </button>

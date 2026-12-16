@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
+import { AiAssistButton } from "@/components/admin/ai-assist";
 import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { controlClasses } from "@/components/ui/field";
@@ -10,6 +11,7 @@ import { useAction } from "@/hooks/use-action";
 import { useT } from "@/lib/i18n/client";
 import type { ActionResult } from "@/lib/api/types";
 import { cn } from "@/lib/utils/cn";
+import type { AiField } from "@/services/stayverz/assist";
 
 export interface FormDialogField {
   name: string;
@@ -21,6 +23,11 @@ export interface FormDialogField {
   helper?: string;
   min?: number;
   max?: number;
+  /**
+   * Web Sprint 14: the AI icon (rewrite or write). Text areas have it unless this is false; a "text" field gets it
+   * only when this names the kind of text. The value tells the AI what the text is (blog, email, promo, …).
+   */
+  ai?: AiField | false;
 }
 
 interface FormDialogProps {
@@ -101,10 +108,14 @@ export function FormDialog({ action, label, title, description, fields, reason =
             const value = values[field.name] ?? "";
             return (
               <div key={field.name}>
-                <label htmlFor={id} className="mb-1.5 block text-small font-semibold text-ink">
-                  {field.label}
-                  {field.required ? <span className="text-danger"> *</span> : null}
-                </label>
+                <div className="mb-1.5 flex items-end justify-between gap-2">
+                  <label htmlFor={id} className="block text-small font-semibold text-ink">
+                    {field.label}
+                    {field.required ? <span className="text-danger"> *</span> : null}
+                  </label>
+                  {/* the AI icon: on every text area, and on single-line fields that ask for it */}
+                  {field.type === "textarea" && field.ai !== false ? <AiAssistButton targetId={id} field={field.ai || "other"} /> : field.type === "text" && field.ai ? <AiAssistButton targetId={id} field={field.ai} /> : null}
+                </div>
                 {field.type === "select" ? (
                   <select id={id} value={value} onChange={(event) => set(field.name, event.target.value)} className={controlClasses(Boolean(fieldError))}>
                     <option value="">{t("admin.ops.choose")}</option>

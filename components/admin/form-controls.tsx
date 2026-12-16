@@ -2,9 +2,11 @@
 
 import { ChevronDown, Search, X } from "lucide-react";
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { AiAssistButton } from "@/components/admin/ai-assist";
 import { controlClasses, Field } from "@/components/ui/field";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils/cn";
+import type { AiField } from "@/services/stayverz/assist";
 
 export function SelectField({ label, error, helper, options, className, ...props }: Omit<ComponentProps<"select">, "id"> & { label: string; error?: string; helper?: ReactNode; options: { value: string; label: string }[] }) {
   const id = useId();
@@ -24,10 +26,14 @@ export function SelectField({ label, error, helper, options, className, ...props
   );
 }
 
-export function TextareaField({ label, error, helper, className, rows = 4, ...props }: Omit<ComponentProps<"textarea">, "id"> & { label: string; error?: string; helper?: ReactNode }) {
+/**
+ * A labelled text box. Web Sprint 14: it carries the AI icon (rewrite or write the text) at the right of its label;
+ * `ai` says what kind of text it is (default "other"), or `false` for boxes where AI makes no sense (reasons, codes).
+ */
+export function TextareaField({ label, error, helper, className, rows = 4, ai = "other", ...props }: Omit<ComponentProps<"textarea">, "id"> & { label: string; error?: string; helper?: ReactNode; ai?: AiField | false }) {
   const id = useId();
   return (
-    <Field id={id} label={label} error={error} helper={helper} className={className}>
+    <Field id={id} label={label} error={error} helper={helper} className={className} labelAction={ai ? <AiAssistButton targetId={id} field={ai} disabled={Boolean(props.disabled || props.readOnly)} /> : undefined}>
       <textarea id={id} rows={rows} aria-invalid={error ? true : undefined} className={cn(controlClasses(Boolean(error)), "h-auto py-2.5 leading-6")} {...props} />
     </Field>
   );

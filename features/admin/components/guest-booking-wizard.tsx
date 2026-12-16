@@ -184,7 +184,7 @@ export function GuestBookingWizard({ initialListing, initialGuest, today, live =
               <Input label={t("admin.booking.children")} type="number" min={0} max={listing?.maxGuests ?? 16} value={children} onChange={(event) => setChildren(Math.max(0, Number(event.target.value) || 0))} />
             </div>
             <p className="text-small text-ink-subtle">{t("admin.booking.guestCount", { count: format.number(adults + children), max: format.number(listing?.maxGuests ?? 0), nights: format.number(listing?.minNights ?? 1) })}</p>
-            <TextareaField label={t("admin.booking.specialRequests")} value={specialRequests} onChange={(event) => setSpecialRequests(event.target.value)} rows={3} maxLength={1000} />
+            <TextareaField ai="message" label={t("admin.booking.specialRequests")} value={specialRequests} onChange={(event) => setSpecialRequests(event.target.value)} rows={3} maxLength={1000} />
             {quote && quote.problems.length > 0 ? (
               <ul role="alert" className="grid gap-1 rounded-control bg-danger-tint px-3 py-2 text-small text-danger">
                 {quote.problems.map((problem) => <li key={problem}>{t(`admin.booking.problem.${problem}`)}</li>)}

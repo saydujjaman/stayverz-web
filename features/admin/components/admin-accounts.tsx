@@ -279,7 +279,7 @@ export function TemplateEditorButton({ template }: { template: AdminRoleTemplate
             <Input label={t("admin.roleTemplate.name")} value={name} onChange={(event) => setName(event.target.value)} error={fieldErrors.name} maxLength={60} />
             <Input label={t("admin.roleTemplate.nameBn")} value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={60} />
           </div>
-          <TextareaField label={t("admin.roleTemplate.description")} value={description} onChange={(event) => setDescription(event.target.value)} rows={2} maxLength={240} />
+          <TextareaField ai="setting" label={t("admin.roleTemplate.description")} value={description} onChange={(event) => setDescription(event.target.value)} rows={2} maxLength={240} />
           <PermissionGrid value={permissions} base={null} onToggle={(permission, on) => setPermissions(on ? [...permissions, permission] : permissions.filter((item) => item !== permission))} />
           <Input label={t("admin.actions.reasonRequired")} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} />
           {error ? <p role="alert" className="text-small text-danger">{error}</p> : null}
