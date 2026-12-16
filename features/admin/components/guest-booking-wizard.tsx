@@ -1,5 +1,19 @@
 "use client";
 
+/*
+ * File: features/admin/components/guest-booking-wizard.tsx — "Book for guest" wizard (/admin/reservations/new).
+ *
+ * Why: staff book a stay for a guest who calls or walks in, in six steps: the place, the guest, dates and people
+ * (checked for availability), the price, the payment, and a confirmation with a reason (kept in the audit log).
+ *
+ * `live` (web Sprint 12): bookings run on the Stayverz API. Then the dates step also shows the API's own words for
+ * what is wrong; the price step says whether it books at once or goes to the host as a request; the payment step
+ * offers "pending" (the guest pays in the app before the hold runs out) or "paid" (staff took the money; it is
+ * recorded at once), and only "pending" for a request. With sample data it works on sample places and people.
+ *
+ * Server actions: features/admin/booking-actions.ts.
+ */
+
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
@@ -48,7 +62,7 @@ function Choice({ selected, onSelect, children }: { selected: boolean; onSelect:
   );
 }
 
-export function GuestBookingWizard({ initialListing, initialGuest, today }: { initialListing: BookableListing | null; initialGuest: GuestOption | null; today: string }) {
+export function GuestBookingWizard({ initialListing, initialGuest, today, live = false }: { initialListing: BookableListing | null; initialGuest: GuestOption | null; today: string; live?: boolean }) {
   const t = useT();
   const { format } = useI18n();
   const [step, setStep] = useState<Step>(initialListing ? (initialGuest ? "dates" : "guest") : "property");
@@ -96,7 +110,7 @@ export function GuestBookingWizard({ initialListing, initialGuest, today }: { in
           <div><dt className="text-caption text-ink-subtle">{t("admin.booking.paymentStatus")}</dt><dd className="text-body text-ink">{t(`admin.status.${created.paymentStatus}`)}</dd></div>
           <div><dt className="text-caption text-ink-subtle">{t("admin.booking.createdBy")}</dt><dd className="text-body text-ink">{created.createdBy?.name}</dd></div>
         </dl>
-        <p className="mt-4 rounded-control bg-warning-tint px-3 py-2 text-small text-warning">{t("admin.booking.mockPayment")}</p>
+        <p className="mt-4 rounded-control bg-warning-tint px-3 py-2 text-small text-warning">{live ? t("admin.booking.liveCreated") : t("admin.booking.mockPayment")}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <ButtonLink href={`/admin/reservations/${created.id}`}>{t("admin.booking.openReservation")}</ButtonLink>
           <ButtonLink href={`/admin/calendar?q=${encodeURIComponent(created.listingTitle)}`} variant="secondary">{t("admin.listingCards.calendar")}</ButtonLink>
@@ -175,6 +189,8 @@ export function GuestBookingWizard({ initialListing, initialGuest, today }: { in
               <ul role="alert" className="grid gap-1 rounded-control bg-danger-tint px-3 py-2 text-small text-danger">
                 {quote.problems.map((problem) => <li key={problem}>{t(`admin.booking.problem.${problem}`)}</li>)}
                 {quote.conflicts.length > 0 ? <li>{t("admin.booking.conflicts", { dates: quote.conflicts.slice(0, 6).map((day) => format.date(day, "dayMonth")).join(", ") })}</li> : null}
+                {/* live: the API's own words, e.g. the minimum stay */}
+                {(quote.details ?? []).map((detail) => <li key={detail} className="text-caption">{detail}</li>)}
               </ul>
             ) : null}
           </>
@@ -190,18 +206,25 @@ export function GuestBookingWizard({ initialListing, initialGuest, today }: { in
             <div className="flex justify-between gap-3"><dt className="text-ink-secondary">{t("admin.booking.serviceFee", { rate: format.percent(quote.serviceFeeRate) })}</dt><dd className="tabular-nums">{format.money(quote.serviceFee)}</dd></div>
             <div className="flex justify-between gap-3 border-t border-border pt-2 font-semibold text-ink"><dt>{t("admin.reservations.total")}</dt><dd className="tabular-nums">{format.money(quote.total)}</dd></div>
             <div className="flex justify-between gap-3 text-small text-ink-subtle"><dt>{t("admin.reservations.hostPayout")}</dt><dd className="tabular-nums">{format.money(quote.hostPayout)}</dd></div>
+            {live && quote.instant !== undefined ? (
+              <p className={cn("mt-2 rounded-control px-3 py-2 text-small", quote.instant ? "bg-success-tint text-success" : "bg-warning-tint text-warning")}>
+                {quote.instant ? t("admin.booking.liveInstant", { minutes: format.number(quote.holdMinutes ?? 0) }) : t("admin.booking.liveRequest")}
+                {!quote.instant && quote.instantBookMissing?.length ? ` ${t("admin.booking.liveMissing", { what: quote.instantBookMissing.join(", ") })}` : ""}
+              </p>
+            ) : null}
           </dl>
         ) : null}
 
         {step === "payment" ? (
           <>
-            <p className="rounded-control bg-warning-tint px-3 py-2 text-small text-warning">{t("admin.booking.mockPayment")}</p>
+            <p className="rounded-control bg-warning-tint px-3 py-2 text-small text-warning">{live ? (quote?.instant === false ? t("admin.booking.livePaymentRequest") : t("admin.booking.livePaymentHelp")) : t("admin.booking.mockPayment")}</p>
             <SelectField label={t("admin.finance.method")} value={method} onChange={(event) => setMethod(event.target.value === "admin_recorded" ? "admin_recorded" : "cash")} options={[{ value: "cash", label: t("admin.method.cash") }, { value: "admin_recorded", label: t("admin.method.admin_recorded") }]} />
             <SelectField
               label={t("admin.booking.paymentStatus")}
               value={paymentStatus}
               onChange={(event) => setPaymentStatus(event.target.value === "paid" ? "paid" : event.target.value === "failed" ? "failed" : "pending")}
-              options={(["pending", "paid", "failed"] as const).map((value) => ({ value, label: t(`admin.status.${value}`) }))}
+              // live: pending or paid (a request cannot be paid until the host accepts); sample: also failed
+              options={(live ? (quote?.instant === false ? (["pending"] as const) : (["pending", "paid"] as const)) : (["pending", "paid", "failed"] as const)).map((value) => ({ value, label: t(`admin.status.${value}`) }))}
               helper={t(`admin.booking.paymentHelp.${paymentStatus}`)}
             />
           </>

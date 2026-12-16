@@ -2441,7 +2441,11 @@
         "unavailable": "Some nights are already booked or blocked.",
         "not_bookable": "This property is not approved and listed.",
         "not_guest": "That account is not a guest.",
-        "guest_inactive": "That guest account is blocked or suspended."
+        "guest_inactive": "That guest account is blocked or suspended.",
+        "pets_not_allowed": "This place does not allow pets.",
+        "use_time_slot": "This is booked by time slot, not by dates.",
+        "one_day_only": "This is booked for one day: check-out must be the next day.",
+        "coupon": "The coupon cannot be used."
       },
       "payments": "Payment history",
       "markPaid": "Mark paid",
@@ -2450,7 +2454,13 @@
       "paymentTitle": "Change the payment status?",
       "paymentUpdated": "Payment updated.",
       "staffCreated": "Created by staff",
-      "party": "Party"
+      "party": "Party",
+      "liveInstant": "Books at once. The dates are held for {minutes} minutes while the payment comes in.",
+      "liveRequest": "Goes to the host as a request. The host has to accept before the guest pays.",
+      "liveMissing": "The guest lacks the host's Instant Book requirements: {what}.",
+      "livePaymentHelp": "Pending: the guest pays in the app before the hold runs out. Paid: you took the money (cash or a transfer you checked); it is recorded at once and the stay is confirmed.",
+      "livePaymentRequest": "This is a request: the guest pays after the host accepts.",
+      "liveCreated": "Booked on Stayverz. The guest and the host are told as when the guest books; the booking history says you made it, with your reason."
     },
     "chat": {
       "subtitle": "Every conversation in one inbox. Monitoring is the default; turn on intervention to write as Stayverz Support.",

@@ -97,7 +97,7 @@ async function ListingsPage({ searchParams }: ListPageProps) {
               listings={page.items}
               t={t}
               format={format}
-              can={{ manage: hasPermission(staff.permissions, "listings.manage") && !live, moderate: canModerate, book: hasPermission(staff.permissions, "reservations.create") && !live, reservations: hasPermission(staff.permissions, "reservations.view") && !live, live }}
+              can={{ manage: hasPermission(staff.permissions, "listings.manage") && !live, moderate: canModerate, book: hasPermission(staff.permissions, "reservations.create") && (!live || isLiveArea("reservations")), reservations: hasPermission(staff.permissions, "reservations.view") && !live, live }}
             />
             <div className="mt-4 overflow-hidden rounded-card border border-border/80 bg-surface shadow-card"><Pagination page={page} pathname="/admin/listings" params={params} /></div>
           </>

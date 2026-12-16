@@ -2,16 +2,19 @@
  * File: app/[lang]/admin/reservations/new/page.tsx — staff book a stay for a guest (/admin/reservations/new).
  *
  * Why: a guest calls Stayverz and asks staff to book for them. With sample data the booking wizard works on sample
- * listings and people; with Reservations live (web Sprint 5) this is not on the API yet and the page says so.
+ * listings and people. With Reservations live (web Sprint 12) it books on the Stayverz API: places and people come
+ * from the live Listings and Users areas, the price and checks from POST /v1/admin/bookings/preview, and the booking
+ * from POST /v1/admin/bookings (same rules as when the guest books; the reason is kept). ?listing= and ?guest=
+ * (ids) start the wizard with that place or person. Needs reservations.create.
  */
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { EmptyState, NoAccess, PageHeader, Panel } from "@/components/admin/ui";
+import { NoAccess, PageHeader } from "@/components/admin/ui";
 import type { BookableListing, GuestOption } from "@/features/admin/booking-actions";
 import { GuestBookingWizard } from "@/features/admin/components/guest-booking-wizard";
 import { todayInDhaka } from "@/lib/admin/format";
-import { adminApi, isLiveArea } from "@/lib/api/admin";
+import { adminApi, adminListingsApi, adminUsersApi, isLiveArea } from "@/lib/api/admin";
 import { staffWith } from "@/lib/auth/admin";
 import { getI18n } from "@/lib/i18n/server";
 import { adminPage } from "@/components/admin/admin-page";
@@ -29,31 +32,24 @@ async function Wizard({ searchParams }: Props) {
   const params = await searchParams;
   const listingId = one(params.listing);
   const guestId = one(params.guest);
+  // live: the Stayverz API's listings and members; sample: the sample ones
+  const live = isLiveArea("reservations");
   const [listing, guest] = await Promise.all([
-    listingId ? adminApi().listings.get(listingId).catch(() => null) : null,
-    guestId ? adminApi().users.get(guestId).catch(() => null) : null,
+    listingId ? (live ? adminListingsApi() : adminApi().listings).get(listingId).catch(() => null) : null,
+    guestId ? (live ? adminUsersApi() : adminApi().users).get(guestId).catch(() => null) : null,
   ]);
   const initialListing: BookableListing | null =
     listing && listing.status === "approved" && listing.visibility === "listed"
       ? { id: listing.id, title: listing.title, location: `${listing.area}, ${listing.city}`, hostName: listing.hostName, nightlyPrice: listing.nightlyPrice, cover: listing.photos[0]?.url ?? null, maxGuests: listing.guests, minNights: listing.minNights }
       : null;
-  const initialGuest: GuestOption | null = guest && guest.role === "guest" ? { id: guest.id, name: guest.name, email: guest.email, phone: guest.phone, status: guest.status, bookings: guest.bookingsCount } : null;
-  return <GuestBookingWizard initialListing={initialListing} initialGuest={initialGuest} today={todayInDhaka()} />;
+  const initialGuest: GuestOption | null = guest && (live || guest.role === "guest") ? { id: guest.id, name: guest.name, email: guest.email, phone: guest.phone, status: guest.status, bookings: guest.bookingsCount } : null;
+  return <GuestBookingWizard initialListing={initialListing} initialGuest={initialGuest} today={todayInDhaka()} live={live} />;
 }
 
 async function NewGuestBookingPage({ searchParams }: Props) {
   const { allowed } = await staffWith("reservations.create");
   if (!allowed) return <NoAccess />;
   const { t } = await getI18n();
-  // web Sprint 5: with bookings on the Stayverz API, booking for a guest is not available yet (it would use sample listings and people)
-  if (isLiveArea("reservations")) {
-    return (
-      <>
-        <PageHeader title={t("admin.booking.bookForGuest")} back={{ href: "/admin/reservations", label: t("admin.nav.reservations") }} />
-        <Panel><EmptyState title={t("admin.bookings.actionLater")} /></Panel>
-      </>
-    );
-  }
   return (
     <>
       <PageHeader title={t("admin.booking.bookForGuest")} description={t("admin.booking.subtitle")} back={{ href: "/admin/reservations", label: t("admin.nav.reservations") }} />

@@ -290,7 +290,8 @@ export interface GuestBookingInput extends GuestBookingRequest {
   paymentStatus: StaffPaymentStatus;
 }
 
-export type BookingProblem = "dates" | "min_nights" | "too_long" | "too_many_guests" | "unavailable" | "not_bookable" | "not_guest" | "guest_inactive";
+/** Why a stay cannot be booked. The last four come from the Stayverz API (web Sprint 12). */
+export type BookingProblem = "dates" | "min_nights" | "too_long" | "too_many_guests" | "unavailable" | "not_bookable" | "not_guest" | "guest_inactive" | "pets_not_allowed" | "use_time_slot" | "one_day_only" | "coupon";
 
 export interface BookingQuote {
   nights: number;
@@ -309,6 +310,14 @@ export interface BookingQuote {
   /** Nights that are blocked or already booked. */
   conflicts: IsoDate[];
   problems: BookingProblem[];
+  /** Web Sprint 12 (Stayverz API): the API's own words for what is wrong (e.g. "minimum stay is 2 nights"). */
+  details?: string[];
+  /** Books at once (and waits for payment) or goes to the host as a request. */
+  instant?: boolean;
+  /** What the guest lacks for the host's Instant Book requirements (then it is a request). */
+  instantBookMissing?: string[];
+  /** How long an Instant Book booking waits for payment before the dates are released. */
+  holdMinutes?: number | null;
 }
 
 // ---------------------------------------------------------------- finance

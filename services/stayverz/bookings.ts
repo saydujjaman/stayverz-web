@@ -13,6 +13,9 @@ import "server-only";
  *   GET  /v1/admin/bookings/:id                      one booking + contacts, payments, refunds, earning, changes
  *   GET  /v1/admin/bookings/:id/cancel-preview       refund for onBehalfOf = stayverz | guest | host
  *   POST /v1/admin/bookings/:id/cancel               { reason, onBehalfOf }
+ *   POST /v1/admin/bookings/preview                  web Sprint 12: book for a guest — checks and price, no booking
+ *   POST /v1/admin/bookings                          web Sprint 12: book for a guest { …, reason }
+ *   POST /v1/admin/bookings/:id/record-payment       web Sprint 12: a payment taken outside the app { reference, amountPaisa }
  *   GET  /v1/admin/bookings/:id/changes/preview      revised charges for new dates / guests
  *   POST /v1/admin/bookings/:id/changes              { checkIn?, checkOut?, guests?, reason }
  *
@@ -27,7 +30,7 @@ import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { IsoDate } from "@/lib/dates/iso-date";
 import type { AdminService } from "@/services/admin-contract";
-import type { AdminReservation, ListQuery, Page, PaymentStatus, ReservationStatus } from "@/types/admin";
+import type { AdminReservation, BookingProblem, BookingQuote, GuestBookingRequest, ListQuery, Page, PaymentStatus, ReservationStatus } from "@/types/admin";
 import { bool, list, num, obj, str, strOrNull, taka, type Json } from "./parse";
 
 type ReservationsService = AdminService["reservations"];
@@ -400,3 +403,82 @@ export const stayverzReservations: ReservationsService = {
   createForGuest: notYet,
   setPayment: notYet,
 };
+
+// ───────────────────────── web Sprint 12: staff book for a guest ─────────────────────────
+
+/** API problem codes → the console's booking problems (shown in the wizard's dates step). */
+const PROBLEMS: Record<string, BookingProblem> = {
+  guest_inactive: "guest_inactive",
+  guest_is_host: "not_guest",
+  listing_unavailable: "not_bookable",
+  not_bookable: "not_bookable",
+  pets_not_allowed: "pets_not_allowed",
+  guests: "too_many_guests",
+  stay_not_allowed: "dates",
+  unavailable: "unavailable",
+  use_time_slot: "use_time_slot",
+  one_day_only: "one_day_only",
+  extras: "not_bookable",
+  coupon: "coupon",
+};
+
+/** What the API needs from the wizard's request: adults + children = guests. */
+function stayBody(request: GuestBookingRequest) {
+  return {
+    guestId: request.guestId,
+    listingId: request.listingId,
+    checkIn: request.checkIn,
+    checkOut: request.checkOut,
+    guests: request.adults + request.children,
+    adults: request.adults,
+    children: request.children,
+  };
+}
+
+/** Checks and prices booking these dates for the guest, without booking (money in taka, as the console shows it). */
+export async function staffBookingPreview(request: GuestBookingRequest): Promise<BookingQuote> {
+  const body = obj(await apiRequest("/v1/admin/bookings/preview", { method: "POST", body: stayBody(request) }));
+  const problems = list(body.problems).map((p) => obj(p));
+  const q = body.quote ? obj(body.quote) : null;
+  const nights = q ? list(q.nights).map((n) => ({ date: str(obj(n).date) as IsoDate, price: taka(obj(n).pricePaisa) })) : [];
+  const subtotal = q ? num(q.subtotalPaisa) : 0;
+  const fee = q ? num(q.guestServiceFeePaisa) : 0;
+  // dates the calendar says are taken (the API lists them with the "unavailable" problem)
+  const conflicts = problems.filter((p) => str(p.code) === "unavailable").flatMap((p) => list(p.messages).map((m) => str(m))).filter((m) => /^\d{4}-\d{2}-\d{2}$/.test(m)) as IsoDate[];
+  return {
+    nights: q ? num(q.nightCount) : 0,
+    nightly: nights,
+    nightsTotal: q ? taka(q.nightsTotalPaisa) : 0,
+    cleaningFee: q ? taka(q.cleaningFeePaisa) : 0,
+    extraGuestFee: q ? taka(q.extraGuestFeePaisa) + taka(q.extraFeesPaisa) : 0,
+    discount: q ? taka(q.hostDiscountPaisa) + taka(q.platformDiscountPaisa) : 0,
+    serviceFee: taka(fee),
+    serviceFeeRate: subtotal ? fee / subtotal : 0,
+    total: q ? taka(q.totalPaisa) : 0,
+    commission: q ? taka(q.commissionPaisa) : 0,
+    hostPayout: q ? taka(q.hostPayoutPaisa) : 0,
+    conflicts,
+    problems: [...new Set(problems.map((p) => PROBLEMS[str(p.code)] ?? "not_bookable"))],
+    // what the guest or the listing lacks, in the API's words (shown under the problems)
+    details: problems.filter((p) => str(p.code) !== "unavailable").flatMap((p) => list(p.messages).map((m) => str(m))),
+    instant: bool(body.instant),
+    instantBookMissing: list(body.instantBookMissing).map((m) => str(m)),
+    holdMinutes: body.holdMinutes === null || body.holdMinutes === undefined ? null : num(body.holdMinutes),
+  };
+}
+
+/** Books for the guest; returns the new booking's id, code, status and what is still to pay (paisa). */
+export async function staffBookingCreate(request: GuestBookingRequest, reason: string): Promise<{ id: string; code: string; status: string; amountDuePaisa: number }> {
+  const body = obj(
+    await apiRequest("/v1/admin/bookings", {
+      method: "POST",
+      body: { ...stayBody(request), reason, ...(request.specialRequests ? { message: request.specialRequests } : {}) },
+    }),
+  );
+  return { id: str(body.id), code: str(body.code), status: str(body.status), amountDuePaisa: num(obj(body.price).amountDuePaisa) };
+}
+
+/** Records a payment taken outside the app (cash at the office, a bank transfer staff checked). */
+export async function recordStaffPayment(id: string, reference: string, amountPaisa: number): Promise<void> {
+  await apiRequest(`/v1/admin/bookings/${encodeURIComponent(id)}/record-payment`, { method: "POST", body: { reference, amountPaisa } });
+}

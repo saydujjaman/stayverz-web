@@ -85,7 +85,8 @@ async function ListingPage({ params }: DetailPageProps) {
             ) : null}
             {moderation}
             {live ? null : <ButtonLink href={`/admin/calendar?q=${encodeURIComponent(listing.title)}`} variant="secondary" size="sm">{t("admin.listingCards.calendar")}</ButtonLink>}
-            {can("reservations.create") && listing.status === "approved" && listing.visibility === "listed" && !live ? (
+            {/* web Sprint 12: booking for a guest works on the API too once Reservations are live */}
+            {can("reservations.create") && listing.status === "approved" && listing.visibility === "listed" && (!live || isLiveArea("reservations")) ? (
               <ButtonLink href={`/admin/reservations/new?listing=${id}`} size="sm">{t("admin.booking.bookForGuest")}</ButtonLink>
             ) : null}
           </>

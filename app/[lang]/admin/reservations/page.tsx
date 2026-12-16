@@ -6,7 +6,7 @@
  * Data: with Reservations live (config/live-areas.ts, web Sprint 5) the Stayverz API — GET /v1/admin/bookings with
  * search, status tabs (attention, upcoming, in progress, past, cancelled) that show how many bookings each has, stay
  * dates and sorting; the API's own status and payment words are shown. With sample data the original list.
- * Needs reservations.view (API: bookings.read). "Book for a guest" is hidden while bookings are live.
+ * Needs reservations.view (API: bookings.read). "Book for a guest" (reservations.create) books on the API too (web Sprint 12).
  */
 import type { Metadata } from "next";
 import { DataTable, FilterTabs, type Column } from "@/components/admin/data-table";
@@ -79,7 +79,7 @@ async function ReservationsPage({ searchParams }: ListPageProps) {
       ];
   return (
     <>
-      <PageHeader title={t("admin.reservations.title")} description={t("admin.reservations.subtitle")} actions={!live && hasPermission(staff.permissions, "reservations.create") ? <ButtonLink href="/admin/reservations/new">{t("admin.booking.bookForGuest")}</ButtonLink> : null} />
+      <PageHeader title={t("admin.reservations.title")} description={t("admin.reservations.subtitle")} actions={hasPermission(staff.permissions, "reservations.create") ? <ButtonLink href="/admin/reservations/new">{t("admin.booking.bookForGuest")}</ButtonLink> : null} />
       <FilterTabs pathname="/admin/reservations" params={params} name="status" options={tabs} />
       <ListToolbar placeholder={t(live ? "admin.bookings.search" : "admin.reservations.search")} dateRange />
       <DataTable page={page} columns={columns} rowKey={(row) => row.id} rowHref={(row) => `/admin/reservations/${row.id}`} pathname="/admin/reservations" params={params} />

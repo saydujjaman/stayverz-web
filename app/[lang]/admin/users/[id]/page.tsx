@@ -151,7 +151,7 @@ async function UserPage({ params, searchParams }: DetailPageProps) {
             {can("users.password_reset") && !isGuest ? (
               <ActionButton action={passwordResetAction.bind(null, id)} label={t("admin.users.sendReset")} icon={<KeyRound className="size-4" aria-hidden="true" />} confirmTitle={t("admin.users.sendResetTitle")} confirmBody={t("admin.users.sendResetBody", { email: user.email })} reason="required" successMessage={t("admin.users.resetSent", { email: user.email })} />
             ) : null}
-            {can("reservations.create") && isGuest && user.status === "active" && !live ? <ButtonLink href={`/admin/reservations/new?guest=${id}`} variant="secondary" size="sm">{t("admin.booking.bookForGuest")}</ButtonLink> : null}
+            {can("reservations.create") && (isGuest || live) && user.status === "active" ? <ButtonLink href={`/admin/reservations/new?guest=${id}`} variant="secondary" size="sm">{t("admin.booking.bookForGuest")}</ButtonLink> : null}
             {statusActions}
           </div>
         </div>
