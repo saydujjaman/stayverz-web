@@ -8,6 +8,8 @@
  * fills the page (services/stayverz/admin.ts): money is this month's, in taka; "Needs attention" lists the
  * API's work queues; a "Today" strip shows arrivals, departures and guests staying. With sample data the
  * older overview, operations summary and reservation list are used.
+ * Web Sprint 15: with the live API the page is the redesigned dashboard (Figma, Dec 2026):
+ * features/admin/components/live-dashboard.tsx, for ?period=7d|30d|90d|custom&from=&to= (default the last 30 days).
  */
 import { AlertTriangle, ArrowLeftRight, ArrowRight, BadgePercent, Bot, CalendarCheck2, CalendarPlus, CheckCheck, FilePlus2, Gift, Handshake, House, LifeBuoy, PauseCircle, Scale, ShieldAlert, Undo2, UserPlus, Users, Wallet, WalletCards, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
@@ -28,6 +30,9 @@ import { addMonths, monthOf } from "@/lib/dates/iso-date";
 import { monthChange } from "@/lib/admin/month-change";
 import type { LiveDashboard, ReservationStatus } from "@/types/admin";
 import { adminPage } from "@/components/admin/admin-page";
+import { LiveDashboardView, type Shortcut } from "@/features/admin/components/live-dashboard";
+import type { ListPageProps } from "@/lib/admin/page";
+import { dashboard as dashboardData, PERIODS, type PeriodKey } from "@/services/stayverz/dashboard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -114,11 +119,24 @@ function Kpi({ label, value, icon: Icon, href, children }: { label: string; valu
   return href ? <Link href={href} className={cn(classes, "transition-colors duration-200 hover:bg-surface-subtle/50")}>{body}</Link> : <div className={classes}>{body}</div>;
 }
 
-async function AdminDashboardPage() {
+async function AdminDashboardPage({ searchParams }: ListPageProps) {
   const { staff, allowed } = await staffWith("dashboard.view");
   if (!allowed) return <NoAccess />;
   const can = (permission: AdminPermission) => hasPermission(staff.permissions, permission);
   const liveDashboard = isLiveArea("adminDashboard");
+
+  // web Sprint 15: the redesigned dashboard on the Stayverz API
+  if (liveDashboard) {
+    const params = await searchParams;
+    const asked = typeof params.period === "string" ? params.period : "30d";
+    const period: PeriodKey = (PERIODS as readonly string[]).includes(asked) ? (asked as PeriodKey) : "30d";
+    const from = typeof params.from === "string" ? params.from : undefined;
+    const to = typeof params.to === "string" ? params.to : undefined;
+    const [i18n, data] = await Promise.all([getI18n(), dashboardData({ period, from, to })]);
+    // "Add new": only the shortcuts this person may use
+    const shortcuts: Shortcut[] = SHORTCUTS.filter((s) => can(s.permission)).map((s) => ({ href: s.href, label: i18n.t(s.label), icon: s.icon }));
+    return <LiveDashboardView data={data} i18n={i18n} shortcuts={shortcuts} params={{ from, to }} />;
+  }
   const [{ t, format }, data, ops, sampleLatest] = await Promise.all([
     getI18n(),
     adminApi().overview(),
