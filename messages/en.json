@@ -561,7 +561,26 @@
       "promoBanners": "Promo Banners",
       "branding": "Branding & Identity",
       "listingCategories": "Categories & amenities",
-      "aiAssistants": "AI assistants"
+      "aiAssistants": "AI assistants",
+      "people": "Users",
+      "verification": "Verification",
+      "bookings": "Bookings",
+      "bookForGuest": "Book for a guest",
+      "categoriesFields": "Categories & fields",
+      "services": "Services",
+      "partners": "Partners",
+      "groupSupportResolution": "Support & resolution",
+      "messages": "Messages",
+      "stayCare": "StayCare",
+      "groupMoney": "Money",
+      "financeInvoices": "Finance & invoices",
+      "discounts": "Discounts & campaigns",
+      "deals": "Deals",
+      "giftCards": "Gift cards",
+      "staffRoles": "Staff & roles",
+      "mySecurity": "My sign-in & security",
+      "content": "Content",
+      "websiteSeo": "Website & SEO"
     },
     "actions": {
       "add": "Add",
@@ -1930,7 +1949,7 @@
       "title": "Search",
       "subtitle": "Find users, listings, reservations, transactions, articles and tickets.",
       "label": "Search the admin console",
-      "placeholder": "Search everything (press /)",
+      "placeholder": "Search users, bookings, listings, invoices…",
       "start": "Type at least 2 characters",
       "startHelp": "Search by name, email, phone, code, reference or title.",
       "none": "Nothing matches “{q}”",
@@ -3930,6 +3949,17 @@
         "submit": "Save draft",
         "done": "Draft saved for the host.",
         "doneDraft": "Draft saved. The host must verify their ID before it can go live."
+      }
+    },
+    "systemStatus": {
+      "normal": "All systems normal",
+      "degraded": "Some systems are slow",
+      "down": "System problem",
+      "check": {
+        "database": "Database",
+        "cache": "Cache",
+        "jobs": "Background jobs",
+        "outbox": "Messages waiting to be sent"
       }
     }
   },

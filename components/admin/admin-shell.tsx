@@ -1,4 +1,4 @@
-import { Search, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Search, ShieldCheck } from "lucide-react";
 import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,8 +13,11 @@ import { isLiveArea, isMockData } from "@/lib/api/admin";
 import { requireStaff } from "@/lib/auth/admin";
 import { getI18n } from "@/lib/i18n/server";
 import { initialsOf } from "@/lib/format/text";
+import type { MessageKey } from "@/lib/i18n/translate";
+import { cn } from "@/lib/utils/cn";
+import { navStatus } from "@/services/stayverz/nav";
 import type { AdminProfile } from "@/types/admin";
-import { AdminMobileNav, AdminNavList, SidebarToggle } from "./admin-nav";
+import { AdminMobileNav, AdminNavList, SidebarToggle, type NavCounts } from "./admin-nav";
 import { GlobalSearch } from "./global-search";
 
 const SIDEBAR_CLASS =
@@ -30,6 +33,11 @@ const SIDEBAR_CLASS =
  * member (navigation by permission, identity, role) stream in behind their own
  * boundaries, and each of them still runs the full staff and 2FA gate.
  * Every admin page runs that gate itself too (staffWith / requireStaff).
+ *
+ * Web Sprint 17 (redesign): the sidebar shows how much waits next to some items (counts) and the top bar shows
+ * the search (⌘K / Ctrl K), the system status ("All systems normal") and the signed-in person's initials. Counts
+ * and status come from one call per page (services/stayverz/nav.ts, GET /v1/admin/dashboard/nav) and stream in
+ * behind their own boundaries, so a slow or failed call never holds up the page.
  */
 export async function AdminShell({ children }: { children: ReactNode }) {
   const { t } = await getI18n();
@@ -50,9 +58,16 @@ export async function AdminShell({ children }: { children: ReactNode }) {
           <Link href={ADMIN_HOME} className="desktop:hidden" aria-label={t("admin.nav.dashboard")}>
             <Image src="/brand/stayverz-mark.svg" alt="" width={26} height={26} unoptimized />
           </Link>
-          <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{t("admin.consoleName")}</p>
-          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2.5">
-            <GlobalSearch />
+          {/* the console name only on small screens (the sidebar shows the logo on desktop) */}
+          <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink desktop:hidden">{t("admin.consoleName")}</p>
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2.5 desktop:ml-0">
+            {/* the search: on the left on desktop, as in the design */}
+            <div className="flex min-w-0 flex-1 justify-end desktop:justify-start">
+              <GlobalSearch />
+            </div>
+            <Suspense fallback={null}>
+              <SystemStatusPill />
+            </Suspense>
             <Link href="/admin/search" className="flex size-9 items-center justify-center rounded-full text-ink-secondary hover:bg-surface-subtle sm:hidden" aria-label={t("admin.search.label")}>
               <Search className="size-5" aria-hidden="true" />
             </Link>
@@ -70,8 +85,8 @@ export async function AdminShell({ children }: { children: ReactNode }) {
                 {t(isLiveArea("adminAccess") ? "admin.mock.badgeHybrid" : "admin.mock.badge")}
               </span>
             ) : null}
-            <Suspense fallback={null}>
-              <RoleChip />
+            <Suspense fallback={<span aria-hidden="true" className="size-8 shrink-0" />}>
+              <Avatar />
             </Suspense>
           </div>
         </header>
@@ -99,8 +114,13 @@ function SidebarPlaceholder() {
   );
 }
 
+/** The sidebar counts, when the dashboard area runs on the live API (no counts otherwise). */
+async function navCounts(): Promise<NavCounts> {
+  return isLiveArea("adminDashboard") ? (await navStatus()).counts : {};
+}
+
 async function AdminSidebar() {
-  const [staff, cookieStore] = await Promise.all([requireStaff(), cookies()]);
+  const [staff, cookieStore, counts] = await Promise.all([requireStaff(), cookies(), navCounts()]);
   const collapsed = cookieStore.get("sv_admin_nav")?.value === "collapsed";
   return (
     <aside id="admin-sidebar" data-nav={collapsed ? "collapsed" : "expanded"} className={SIDEBAR_CLASS}>
@@ -111,7 +131,7 @@ async function AdminSidebar() {
         <SidebarToggle initialCollapsed={collapsed} />
       </div>
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-6 pt-2 [scrollbar-width:thin]">
-        <AdminNavList permissions={staff.permissions} />
+        <AdminNavList permissions={staff.permissions} counts={counts} />
       </div>
       <div className="border-t border-border/70 p-3">
         <StaffFooter staff={staff} />
@@ -121,13 +141,37 @@ async function AdminSidebar() {
 }
 
 async function MobileNav() {
-  const staff = await requireStaff();
-  return <AdminMobileNav permissions={staff.permissions} footer={<StaffFooter staff={staff} />} />;
+  const [staff, counts] = await Promise.all([requireStaff(), navCounts()]);
+  return <AdminMobileNav permissions={staff.permissions} counts={counts} footer={<StaffFooter staff={staff} />} />;
 }
 
-async function RoleChip() {
+/**
+ * "All systems normal" (green), "Some systems are slow" (amber) or "System problem" (red); hovering shows each
+ * check (database, cache, background jobs, messages waiting to be sent). Only with the live API.
+ */
+async function SystemStatusPill() {
+  if (!isLiveArea("adminDashboard")) return null;
+  const [status, { t }] = await Promise.all([navStatus(), getI18n()]);
+  if (status.status === "unknown") return null;
+  const tone = status.status === "normal" ? "bg-success-tint text-success ring-success/20" : status.status === "degraded" ? "bg-warning-tint text-warning ring-warning/20" : "bg-danger-tint text-danger ring-danger/20";
+  const dot = status.status === "normal" ? "bg-success" : status.status === "degraded" ? "bg-warning" : "bg-danger";
+  const details = status.checks.map((c) => `${c.ok ? "✓" : "✗"} ${t(`admin.systemStatus.check.${c.name}` as MessageKey)}: ${c.detail}`).join("\n");
+  return (
+    <span role="status" title={details} className={cn("hidden shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ring-1 ring-inset sm:inline-flex", tone)}>
+      {status.status === "normal" ? <CheckCircle2 className="size-3.5" aria-hidden="true" /> : <span className={cn("size-1.5 rounded-full", dot)} aria-hidden="true" />}
+      {t(`admin.systemStatus.${status.status}` as MessageKey)}
+    </span>
+  );
+}
+
+/** The signed-in person's initials (top right), linking to their security page. */
+async function Avatar() {
   const [staff, { t }] = await Promise.all([requireStaff(), getI18n()]);
-  return <span className="hidden items-center rounded-full bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-secondary ring-1 ring-inset ring-border wide:inline-flex">{t(ROLE_LABEL[staff.role])}</span>;
+  return (
+    <Link href="/admin/security" title={`${staff.name} · ${t(ROLE_LABEL[staff.role])}`} aria-label={t("admin.security.title")} className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-[11px] font-semibold tracking-wide text-primary-strong ring-1 ring-primary/15">
+      {initialsOf(staff.name)}
+    </Link>
+  );
 }
 
 async function StaffFooter({ staff }: { staff: AdminProfile }) {
