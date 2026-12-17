@@ -21,7 +21,8 @@ import "server-only";
  *
  * Mapping to the console's words:
  *   status   API active → active, pending (sign-up not finished) → invited, suspended → suspended, deleted → blocked
- *   role     host = has a listing; everyone else (not staff) = guest; co-hosts come with the co-host sprint
+ *   role     host = has a listing (or added as a host / service provider); guest = everyone else not staff;
+ *            web Sprint 18: also provider and co-host (API roles provider, cohost)
  *   money    paisa → taka
  * Not live yet (kept out on purpose, the screens hide them): co-host links, profile photos, "unverify".
  */
@@ -74,6 +75,9 @@ function toUser(row: unknown): AdminUser {
     earnings: taka(u.earningsPaisa),
     spent: taka(u.spentPaisa),
     avatarUrl: null,
+    // web Sprint 18 (API Sprint 62): account type and co-hosting, for the Users page's type chips
+    accountType: u.accountType === "host" || u.accountType === "service_provider" ? u.accountType : "guest",
+    cohostListings: num(u.cohostListings),
   };
 }
 
@@ -94,7 +98,10 @@ function documentsOf(check: Json | null): IdentityDocument[] {
 
 /** The console's list query → API query (statuses that are really identity-check states become that filter). */
 function listQuery(query: ListQuery): Record<string, string | number | undefined> | null {
-  if (query.role === "co_host") return null; // no co-hosts in this sprint
+  // web Sprint 18: the Users page's tabs. co_host / cohost and provider are API roles since API Sprint 62;
+  // "all" (no role) leaves staff out — they are listed under Staff & roles
+  const ROLE_TO_API: Record<string, string> = { host: "host", guest: "guest", co_host: "cohost", cohost: "cohost", provider: "provider" };
+  const role = query.role ? ROLE_TO_API[query.role] : undefined;
   const status = query.status ?? "";
   const isCheck = (VERIFICATIONS as readonly string[]).includes(status);
   const [sortKey, sortDir] = (query.sort ?? "").split(":");
@@ -103,7 +110,8 @@ function listQuery(query: ListQuery): Record<string, string | number | undefined
   return {
     page: query.page,
     pageSize: Math.min(Math.max(query.pageSize, 1), 100),
-    role: query.role === "host" || query.role === "guest" ? query.role : undefined,
+    role,
+    staff: role ? undefined : "false",
     status: !isCheck && status ? STATUS_TO_API[status] : undefined,
     verification: isCheck ? status : undefined,
     q: q && q.length >= 2 ? q.slice(0, 100) : undefined,

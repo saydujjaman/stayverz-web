@@ -93,6 +93,8 @@ export const PERMISSION_MAP: Record<AdminPermission, readonly string[]> = {
   "languages.manage": ["languages.manage"],
   // web Sprint 13: the AI assistants page (/admin/ai)
   "ai.manage": ["ai.manage"],
+  // web Sprint 19 (API Sprint 63): API integration, super admins only
+  "integrations.manage": ["integrations.manage"],
   "admins.manage": ["roles.write"],
   "audit.view": ["audit.read"],
 };

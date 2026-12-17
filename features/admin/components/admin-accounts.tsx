@@ -120,7 +120,12 @@ function AccessPicker({ value, onChange, templates }: { value: Access; onChange:
   );
 }
 
-export function InviteAdminButton({ templates }: { templates: AdminRoleTemplate[] }) {
+/**
+ * Creates a staff account with exactly chosen access (a role template plus single permissions). Web Sprint 18:
+ * `label` and `variant` let the redesigned Staff & roles page show it as the secondary "Custom access" button
+ * next to "Invite staff" (which adds an existing member with a role).
+ */
+export function InviteAdminButton({ templates, label, variant = "primary" }: { templates: AdminRoleTemplate[]; label?: string; variant?: "primary" | "secondary" }) {
   const t = useT();
   const router = useRouter();
   const { notify } = useToast();
@@ -136,7 +141,7 @@ export function InviteAdminButton({ templates }: { templates: AdminRoleTemplate[
   };
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{t("admin.admins.invite")}</Button>
+      <Button variant={variant} size={variant === "secondary" ? "sm" : undefined} onClick={() => setOpen(true)}>{label ?? t("admin.admins.invite")}</Button>
       <Dialog
         open={open}
         onClose={close}

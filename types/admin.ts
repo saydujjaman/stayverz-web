@@ -84,6 +84,10 @@ export interface AdminUser {
   spent?: number;
   /** Staff-only notes from account creation or later edits. */
   adminNotes?: string | null;
+  /** Web Sprint 18: how the account was opened — guest, host or service_provider (API only). */
+  accountType?: "guest" | "host" | "service_provider";
+  /** Web Sprint 18: number of listings this member co-hosts; 0 or missing: not a co-host (API only). */
+  cohostListings?: number;
 }
 
 export type DocumentKind = "nid_front" | "nid_back" | "selfie" | "trade_license";

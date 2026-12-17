@@ -16,6 +16,7 @@
  *       Property      choose the host (verified hosts first; an unverified host gets a draft only), then the
  *                     basics (type, title, place, description); opens the new draft listing
  *   - everything else: opens its existing page (Book for guest, New coupon …); items without a page yet say so
+ * Web Sprint 18: AddFormButton opens one of the four forms straight from a page (Users, Staff & roles, Listings).
  * Server actions: features/admin/add-new-actions.ts. Permissions come from the page (the person's console permissions).
  */
 import { Bell, Building2, CalendarPlus, CalendarX2, Check, CircleUser, FileText, Handshake, Headset, House, ImageIcon, Info, LineChart, Megaphone, Plus, Search, ShieldCheck, Tag, Upload, Users, type LucideIcon } from "lucide-react";
@@ -168,6 +169,70 @@ export function AddNewButton({ allowed }: { allowed: Record<AddItemKey, boolean>
           // "Add new host": the Add user form with Host chosen
           setUserType("host");
           setForm("user");
+        }}
+      />
+    </>
+  );
+}
+
+// ─────────────────── one form straight from a page (web Sprint 18) ───────────────────
+
+/** The forms a page button can open without the "Add new" list. */
+export type AddFormKey = "user" | "cohost" | "staff" | "property";
+
+const FORM_ICON: Record<AddFormKey, LucideIcon> = { user: CircleUser, cohost: Users, staff: ShieldCheck, property: Building2 };
+
+/**
+ * A page's own "Add user" / "Add co-host" / "Invite staff" / "Add property" button (Users, Hosts, Guests,
+ * Staff & roles and Listings pages): opens that form directly, the same form "Add new" opens. The page shows the
+ * button only when the person has the permission (config/add-new.ts), so no "no permission" message is needed.
+ *   form         which form to open
+ *   label        the button text (the page's own words, e.g. "Add host")
+ *   initialType  Add user only: the account type chosen at the start (guest, host or service provider)
+ *   canAddUser   Add property only: show "Add new host" (opens Add user with Host chosen)
+ *   variant      primary (default) or secondary
+ */
+export function AddFormButton({ form, label, initialType = "guest", canAddUser = false, variant = "primary" }: { form: AddFormKey; label: string; initialType?: AccountType; canAddUser?: boolean; variant?: "primary" | "secondary" }) {
+  const [open, setOpen] = useState<AddFormKey | null>(null);
+  const [userType, setUserType] = useState<AccountType>(initialType);
+  const [hosts, setHosts] = useState<HostOption[]>([]);
+  const [hostTotal, setHostTotal] = useState(0);
+  const [roles, setRoles] = useState<{ code: string; name: string }[]>([]);
+  const Icon = FORM_ICON[form];
+
+  /** Opens the form and loads what it needs (hosts for the host picker, roles for Invite staff). */
+  const start = async () => {
+    setUserType(initialType);
+    setOpen(form);
+    if (form === "staff") {
+      const r = await staffRolesAction();
+      if (r.ok) setRoles(r.data);
+    } else if (form === "cohost" || form === "property") {
+      const r = await searchHostsAction("");
+      if (r.ok) {
+        setHosts(r.data.items);
+        setHostTotal(r.data.total);
+      }
+    }
+  };
+
+  return (
+    <>
+      <Button size="sm" variant={variant} onClick={() => void start()} leadingIcon={<Icon className="size-4" aria-hidden="true" />}>
+        {label}
+      </Button>
+      <AddUserForm open={open === "user"} onClose={() => setOpen(null)} initialType={userType} />
+      <AddCohostForm open={open === "cohost"} onClose={() => setOpen(null)} hosts={hosts} hostTotal={hostTotal} />
+      <InviteStaffForm open={open === "staff"} onClose={() => setOpen(null)} roles={roles} />
+      <AddPropertyFlow
+        open={open === "property"}
+        onClose={() => setOpen(null)}
+        hosts={hosts}
+        hostTotal={hostTotal}
+        canAddUser={canAddUser}
+        onAddHost={() => {
+          setUserType("host");
+          setOpen("user");
         }}
       />
     </>

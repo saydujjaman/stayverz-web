@@ -1,11 +1,24 @@
-import { redirect } from "next/navigation";
+/*
+ * File: app/[lang]/admin/users/page.tsx — the Users page (/admin/users).
+ *
+ * Why: the redesigned sidebar has one "Users" item and a "Verification" item; both open this page (web Sprint 18).
+ * Until web Sprint 17 this address only sent people on to /admin/hosts or /admin/guests; now it is the combined
+ * list of everyone who is not staff, with a tab per kind of member (features/admin/components/people-directory.tsx).
+ * Older links (?role=host|guest, ?verification=pending) open the matching tab.
+ */
+import type { Metadata } from "next";
+import { adminPage } from "@/components/admin/admin-page";
+import { PeopleDirectoryPage } from "@/features/admin/components/people-directory";
 import type { ListPageProps } from "@/lib/admin/page";
+import { getI18n } from "@/lib/i18n/server";
 
-/** The old combined list: hosts and guests now have their own pages. */
-export default async function UsersPage({ searchParams }: ListPageProps) {
-  const params = await searchParams;
-  const next = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) if (typeof value === "string" && value && key !== "role") next.set(key, value);
-  const query = next.toString();
-  redirect(`${params.role === "guest" ? "/admin/guests" : "/admin/hosts"}${query ? `?${query}` : ""}`);
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("admin.people.title") };
 }
+
+function UsersPage({ searchParams }: ListPageProps) {
+  return <PeopleDirectoryPage searchParams={searchParams} />;
+}
+
+export default adminPage(UsersPage);

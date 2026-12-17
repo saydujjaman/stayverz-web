@@ -1,12 +1,13 @@
-import { CheckCircle2, UserPlus } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Avatar } from "@/components/admin/avatar";
 import { BulkBar, BulkSelection, RowSelect } from "@/components/admin/bulk";
 import { DataTable, FilterTabs, type Column } from "@/components/admin/data-table";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { RowActions } from "@/components/admin/row-actions";
 import { MetricCard, NoAccess, PageHeader, StatusBadge } from "@/components/admin/ui";
-import { ButtonLink } from "@/components/ui/button";
 import { hasPermission } from "@/config/admin-permissions";
+import { ADD_PERMISSIONS } from "@/config/add-new";
+import { AddFormButton } from "@/features/admin/components/add-new";
 import { bulkVerificationAction } from "@/features/admin/actions";
 import { dayOf, readListQuery } from "@/lib/admin/format";
 import type { SearchParams } from "@/lib/admin/page";
@@ -16,7 +17,9 @@ import { getI18n } from "@/lib/i18n/server";
 import type { AdminUser } from "@/types/admin";
 
 /**
- * Hosts or guests: the two primary user categories. Co-hosts are managed from their host's page.
+ * Hosts or guests: the two primary user categories. Web Sprint 18: "Create host / guest" opens the Add user form
+ * (features/admin/components/add-new.tsx) instead of the older /admin/users/new page; the combined Users page is
+ * features/admin/components/people-directory.tsx. Co-hosts are managed from their host's page.
  * Data: adminUsersApi() — the Stayverz API (GET /v1/admin/users) once the Users area is live (config/live-areas.ts).
  * With the API, a host is anyone with a listing, "Invited" means sign-up not finished, and "Blocked" means a closed
  * account; the per-row links to other areas show only once those areas use the API too.
@@ -108,8 +111,9 @@ export async function UserListPage({ role, searchParams }: { role: "host" | "gue
       <PageHeader
         title={isHost ? t("admin.users.hostsTitle") : t("admin.users.guestsTitle")}
         description={isHost ? t("admin.users.hostsSubtitle") : t("admin.users.guestsSubtitle")}
-        actions={can("users.manage") ? (
-          <ButtonLink href={`/admin/users/new?role=${role}`} size="sm" leadingIcon={<UserPlus className="size-4" aria-hidden="true" />}>{isHost ? t("admin.users.createHost") : t("admin.users.createGuest")}</ButtonLink>
+        actions={can(ADD_PERMISSIONS.user) ? (
+          // web Sprint 18: opens the Add user form (as "Add new" does), with Host or Guest chosen
+          <AddFormButton form="user" label={isHost ? t("admin.users.createHost") : t("admin.users.createGuest")} initialType={role} />
         ) : null}
       />
       <div className="mb-5 grid grid-cols-2 gap-3 desktop:grid-cols-4">

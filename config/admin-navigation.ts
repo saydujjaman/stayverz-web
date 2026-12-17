@@ -8,8 +8,8 @@
  * Items (and sub-pages) the signed-in staff member lacks the permission for are hidden; a group with nothing left
  * is hidden too. Rendered by components/admin/admin-nav.tsx.
  *
- * Design items without a console page yet (Notifications, RunSys, API integration) are not listed until those
- * pages exist.
+ * Design items without a console page yet (Notifications, RunSys) are not listed until those pages exist.
+ * Web Sprint 19 added API integration (Platform).
  */
 import {
   BadgePercent,
@@ -28,6 +28,7 @@ import {
   IdCard,
   Megaphone,
   MessageCircle,
+  Plug,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -86,8 +87,8 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
     label: "admin.nav.groupOperations",
     items: [
       { href: "/admin/users", label: "admin.nav.people", icon: Users, permission: "users.view" },
-      // identity checks waiting: the users list filtered to pending verifications
-      { href: "/admin/users?verification=pending", label: "admin.nav.verification", icon: IdCard, permission: "users.view", count: "verifications" },
+      // identity checks waiting: the Users page's Verification tab (web Sprint 18)
+      { href: "/admin/users?show=verification", label: "admin.nav.verification", icon: IdCard, permission: "users.view", count: "verifications" },
       { href: "/admin/listings", label: "admin.nav.listings", icon: House, permission: "listings.view", count: "listingReviews" },
       {
         href: "/admin/reservations",
@@ -185,6 +186,8 @@ export const ADMIN_NAVIGATION: AdminNavGroup[] = [
       },
       { href: "/admin/branding", label: "admin.nav.websiteSeo", icon: Globe, permission: "branding.view" },
       { href: "/admin/ai", label: "admin.nav.aiAssistants", icon: Sparkles, permission: "ai.manage" },
+      // web Sprint 19: API integration (Figma A1–A10), super admins only
+      { href: "/admin/integrations", label: "admin.nav.apiIntegration", icon: Plug, permission: "integrations.manage" },
       { href: "/admin/audit", label: "admin.nav.audit", icon: FileClock, permission: "audit.view" },
     ],
   },

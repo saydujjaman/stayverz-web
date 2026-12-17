@@ -67,6 +67,9 @@ export const ADMIN_PERMISSIONS = [
   "languages.manage",
   // web Sprint 13: the AI assistants page (API ai.manage): intents, FAQs, documents, examples, try
   "ai.manage",
+  // web Sprint 19: API integration — keys, tests and logs of payment, SMS, AI, maps and ID companies (API
+  // integrations.manage; super admins only)
+  "integrations.manage",
   "admins.manage",
   "audit.view",
 ] as const;
@@ -74,7 +77,7 @@ export const ADMIN_PERMISSIONS = [
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
 
 /** Only a Super Admin can hold these; they cannot be granted to an Admin. */
-export const SUPER_ADMIN_ONLY: readonly AdminPermission[] = ["settings.critical", "admins.manage", "approvals.configure", "users.two_factor_reset", "promos.placements"];
+export const SUPER_ADMIN_ONLY: readonly AdminPermission[] = ["settings.critical", "admins.manage", "approvals.configure", "users.two_factor_reset", "promos.placements", "integrations.manage"];
 
 /**
  * Grantable to an Admin, but left out of a new Admin's defaults: core brand
@@ -105,6 +108,7 @@ export const SENSITIVE_PERMISSIONS: readonly AdminPermission[] = [
   "chat.private",
   "settings.critical",
   "admins.manage",
+  "integrations.manage",
   "users.two_factor_reset",
   "promos.placements",
   "branding.publish",
@@ -196,6 +200,7 @@ export const PERMISSION_ACTION: Record<AdminPermission, PermissionAction> = {
   "settings.critical": "sensitive",
   "languages.manage": "edit",
   "ai.manage": "edit",
+  "integrations.manage": "sensitive",
   "admins.manage": "sensitive",
   "audit.view": "view",
 };
@@ -233,5 +238,5 @@ export const PERMISSION_GROUPS: { id: "users" | "listings" | "finance" | "operat
   { id: "website", permissions: ["pages.view", "pages.create", "pages.edit", "pages.publish", "pages.unpublish", "pages.restore", "pages.delete", "media.manage"] },
   { id: "marketing", permissions: ["promos.view", "promos.manage", "promos.publish", "promos.placements"] },
   { id: "branding", permissions: ["branding.view", "branding.edit", "branding.upload", "branding.publish", "branding.rollback"] },
-  { id: "platform", permissions: ["dashboard.view", "settings.view", "settings.manage", "settings.critical", "languages.manage", "ai.manage", "admins.manage", "audit.view"] },
+  { id: "platform", permissions: ["dashboard.view", "settings.view", "settings.manage", "settings.critical", "languages.manage", "ai.manage", "integrations.manage", "admins.manage", "audit.view"] },
 ];
